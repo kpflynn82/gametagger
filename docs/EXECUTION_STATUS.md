@@ -915,3 +915,42 @@ Spend: $0.0021 (Jev, 10 requests, from the Mac's own ledger).
 Left: a person hand-checks a
 sample of the 537 new calls; decide which gaps become subgenres; draw a sample not shaped by
 Epic's rows before testing whether tags predict retention.
+
+### Fortnite third tagging run: top 150 per genre (December 1, 2026, cloud session + owner's Chrome)
+
+The owner asked to replace the public prototypes page with the run-2 version, then to repeat the
+method on the top 150 per genre. Same branch, `claude/fortnite-run2`.
+
+* **Sample:** the top 150 in each of Discover's 13 genres, ranked from Epic's public API on the
+  evening of December 1 (Pacific; 04:00 UTC December 2): 1,950 islands. 596 were tagged in runs 1
+  and 2 and keep those tags; 1,354 are new. `experiments/fortnite-tagging/tagged-codes.txt` now
+  lists 2,021 codes (some earlier ones fell out of the top 150).
+* **Evidence:** the same as run 2. Page text was fetched in the owner's Chrome by a worker inside a
+  popup window opened by a click, because Chrome slows timers and workers in background tabs; at
+  about 60 pages a minute there were no errors. One YouTube search per island, three auto-generated
+  still frames, no playback. The strict video rule held, plus one addition: a video that shows a
+  different island code is unusable, and one that shows this island's own code confirms it (code
+  shown on screen for 42 islands).
+* **Measured:** 581 of the 1,782 judgeable islands (33%) sit in the wrong genre's row (30% in run 2).
+  By rank: 29% at ranks 1-50, 34% at 51-100, 35% at 101-150. Worst rows: Strategy 66 of 88,
+  Adventure & RPG 89 of 128 (42 incremental "+1" games), Survival 81 of 138 (42 boss-survival
+  maps), Sports & Racing 68 of 145 (30 vehicle sims). 168 could not be judged: 75 have no home in
+  the list (55 puzzle escape rooms, 50 of them in the Strategy row), 93 had too little evidence.
+  48 of the 49 subgenres are used. A usable video was found for 378 of the 1,354 new islands
+  (28%, against 54% in run 2); 736 of 1,950 overall.
+* **Gaps:** night-shift horror (31), puzzle escape rooms (55), boss survival (47), open-world
+  drive-and-fight (58); new this run: fighting games and brawlers (11) and creative or music tools
+  (9); smaller: hide and seek (11), snake and arena .io (7), infection and chase (6).
+* **Retention check, still negative:** on the 1,499 islands with a D7 value and an assigned genre,
+  creator genre explains about 21% of the variance, assigned genre 19%, assigned subgenre 29%
+  (26% adjusted for group count).
+* **Corrections to run 2:** 5 calls changed after this run found their videos were shared by
+  several islands (4 video notes, 1 genre call).
+* **Outputs (outside the repo):** the public prototypes page now shows all 1,950 islands (republished
+  twice tonight: the 647-island version, then this one); a "Third run" section in the sign-off doc.
+  Working files are in the cloud session's `fdash/run3/` and are not committed (third-party text).
+
+Spend: $0 (no paid model calls; Jev was not run on the new islands).
+Left: hand-check a sample of the 1,354 new calls; decide which gaps become subgenres; draw a sample
+not shaped by Epic's rows before testing retention; the page now embeds about 840 KB of data, so a
+larger run should load data separately.
