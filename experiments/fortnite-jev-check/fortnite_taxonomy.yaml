@@ -1,0 +1,656 @@
+version: fortnite-demo-1
+tag_states:
+- present
+- absent
+- insufficient_evidence
+- conflicting_evidence
+genre_families:
+- id: battle_royale
+  display_name: Battle Royale
+  definition: Players drop into a shrinking map and fight until one player or team remains, or practise
+    a slice of that endgame.
+  genres:
+  - id: br_classic
+    display_name: Classic BR
+    family: battle_royale
+    definition: Drop in, loot, last player or team alive wins.
+    inclusion_criteria:
+    - 'The island''s main repeated activity is: drop in, loot, last player or team alive wins.'
+    exclusion_notes:
+    - Judge what players do most of a session; theme, title words and creator tags alone are not enough.
+    example_games:
+    - (not read by the model)
+    primary_eligible: true
+  - id: zone_wars
+    display_name: Zone Wars
+    family: battle_royale
+    definition: Late-game storm circles only, fast repeat rounds.
+    inclusion_criteria:
+    - 'The island''s main repeated activity is: late-game storm circles only, fast repeat rounds.'
+    exclusion_notes:
+    - Judge what players do most of a session; theme, title words and creator tags alone are not enough.
+    example_games:
+    - (not read by the model)
+    primary_eligible: true
+  - id: reload_scrims
+    display_name: Reload and scrims
+    family: battle_royale
+    definition: Competitive practice lobbies with respawn or cup rules.
+    inclusion_criteria:
+    - 'The island''s main repeated activity is: competitive practice lobbies with respawn or cup rules.'
+    exclusion_notes:
+    - Judge what players do most of a session; theme, title words and creator tags alone are not enough.
+    example_games:
+    - (not read by the model)
+    primary_eligible: true
+- id: shooter
+  display_name: Shooter
+  definition: Gunfights against other players or computer enemies are the central loop, outside a battle-royale
+    storm.
+  genres:
+  - id: team_deathmatch
+    display_name: Team deathmatch
+    family: shooter
+    definition: Two teams, respawn, most eliminations wins.
+    inclusion_criteria:
+    - 'The island''s main repeated activity is: two teams, respawn, most eliminations wins.'
+    exclusion_notes:
+    - Judge what players do most of a session; theme, title words and creator tags alone are not enough.
+    example_games:
+    - (not read by the model)
+    primary_eligible: true
+  - id: gun_game_ffa
+    display_name: Gun game and free-for-all
+    family: shooter
+    definition: Everyone against everyone, often cycling weapons.
+    inclusion_criteria:
+    - 'The island''s main repeated activity is: everyone against everyone, often cycling weapons.'
+    exclusion_notes:
+    - Judge what players do most of a session; theme, title words and creator tags alone are not enough.
+    example_games:
+    - (not read by the model)
+    primary_eligible: true
+  - id: build_fights_1v1
+    display_name: 1v1 and build fights
+    family: shooter
+    definition: Duels with building, picked for practice.
+    inclusion_criteria:
+    - 'The island''s main repeated activity is: duels with building, picked for practice.'
+    exclusion_notes:
+    - Judge what players do most of a session; theme, title words and creator tags alone are not enough.
+    example_games:
+    - (not read by the model)
+    primary_eligible: true
+  - id: box_fights
+    display_name: Box fights
+    family: shooter
+    definition: Close-range fights inside small built boxes.
+    inclusion_criteria:
+    - 'The island''s main repeated activity is: close-range fights inside small built boxes.'
+    exclusion_notes:
+    - Judge what players do most of a session; theme, title words and creator tags alone are not enough.
+    example_games:
+    - (not read by the model)
+    primary_eligible: true
+  - id: aim_edit_training
+    display_name: Aim and edit training
+    family: shooter
+    definition: Solo drills, no opponent needed.
+    inclusion_criteria:
+    - 'The island''s main repeated activity is: solo drills, no opponent needed.'
+    exclusion_notes:
+    - Judge what players do most of a session; theme, title words and creator tags alone are not enough.
+    example_games:
+    - (not read by the model)
+    primary_eligible: true
+  - id: pve_shooter
+    display_name: PvE shooter
+    family: shooter
+    definition: Shooting computer enemies, usually co-op.
+    inclusion_criteria:
+    - 'The island''s main repeated activity is: shooting computer enemies, usually co-op.'
+    exclusion_notes:
+    - Judge what players do most of a session; theme, title words and creator tags alone are not enough.
+    example_games:
+    - (not read by the model)
+    primary_eligible: true
+- id: simulation_tycoon
+  display_name: Simulation & Tycoon
+  definition: A number or a base grows through repeated actions, purchases and upgrades; earning and spending
+    drive play.
+  genres:
+  - id: tycoon
+    display_name: Tycoon
+    family: simulation_tycoon
+    definition: Build a base that earns money, buy the next piece.
+    inclusion_criteria:
+    - 'The island''s main repeated activity is: build a base that earns money, buy the next piece.'
+    exclusion_notes:
+    - Judge what players do most of a session; theme, title words and creator tags alone are not enough.
+    example_games:
+    - (not read by the model)
+    primary_eligible: true
+  - id: incremental
+    display_name: Incremental
+    family: simulation_tycoon
+    definition: Repeat one action to grow a number, then rebirth.
+    inclusion_criteria:
+    - 'The island''s main repeated activity is: repeat one action to grow a number, then rebirth.'
+    exclusion_notes:
+    - Judge what players do most of a session; theme, title words and creator tags alone are not enough.
+    example_games:
+    - (not read by the model)
+    primary_eligible: true
+  - id: steal_defend
+    display_name: Steal and defend
+    family: simulation_tycoon
+    definition: Collect earners, raid other players, protect yours.
+    inclusion_criteria:
+    - 'The island''s main repeated activity is: collect earners, raid other players, protect yours.'
+    exclusion_notes:
+    - Judge what players do most of a session; theme, title words and creator tags alone are not enough.
+    example_games:
+    - (not read by the model)
+    primary_eligible: true
+  - id: idle
+    display_name: Idle
+    family: simulation_tycoon
+    definition: Progress mostly while waiting or away.
+    inclusion_criteria:
+    - 'The island''s main repeated activity is: progress mostly while waiting or away.'
+    exclusion_notes:
+    - Judge what players do most of a session; theme, title words and creator tags alone are not enough.
+    example_games:
+    - (not read by the model)
+    primary_eligible: true
+  - id: vehicle_sim
+    display_name: Vehicle sim
+    family: simulation_tycoon
+    definition: Driving or flying as the activity, no race.
+    inclusion_criteria:
+    - 'The island''s main repeated activity is: driving or flying as the activity, no race.'
+    exclusion_notes:
+    - Judge what players do most of a session; theme, title words and creator tags alone are not enough.
+    example_games:
+    - (not read by the model)
+    primary_eligible: true
+  - id: sandbox
+    display_name: Sandbox
+    family: simulation_tycoon
+    definition: Free building or experimenting, no goal.
+    inclusion_criteria:
+    - 'The island''s main repeated activity is: free building or experimenting, no goal.'
+    exclusion_notes:
+    - Judge what players do most of a session; theme, title words and creator tags alone are not enough.
+    example_games:
+    - (not read by the model)
+    primary_eligible: true
+- id: deathrun_platformer
+  display_name: Deathrun & Platformer
+  definition: Jumping, climbing and movement across obstacle courses or levels is the central challenge.
+  genres:
+  - id: classic_deathrun
+    display_name: Classic deathrun
+    family: deathrun_platformer
+    definition: Numbered levels of traps and jumps.
+    inclusion_criteria:
+    - 'The island''s main repeated activity is: numbered levels of traps and jumps.'
+    exclusion_notes:
+    - Judge what players do most of a session; theme, title words and creator tags alone are not enough.
+    example_games:
+    - (not read by the model)
+    primary_eligible: true
+  - id: tower_climb
+    display_name: Tower climb
+    family: deathrun_platformer
+    definition: One tall climb, falling costs progress.
+    inclusion_criteria:
+    - 'The island''s main repeated activity is: one tall climb, falling costs progress.'
+    exclusion_notes:
+    - Judge what players do most of a session; theme, title words and creator tags alone are not enough.
+    example_games:
+    - (not read by the model)
+    primary_eligible: true
+  - id: trick_shot_course
+    display_name: Trick-shot course
+    family: deathrun_platformer
+    definition: Levels cleared by landing a shot.
+    inclusion_criteria:
+    - 'The island''s main repeated activity is: levels cleared by landing a shot.'
+    exclusion_notes:
+    - Judge what players do most of a session; theme, title words and creator tags alone are not enough.
+    example_games:
+    - (not read by the model)
+    primary_eligible: true
+  - id: runner_slide
+    display_name: Runner and slide
+    family: deathrun_platformer
+    definition: Speed and movement, including chase modes.
+    inclusion_criteria:
+    - 'The island''s main repeated activity is: speed and movement, including chase modes.'
+    exclusion_notes:
+    - Judge what players do most of a session; theme, title words and creator tags alone are not enough.
+    example_games:
+    - (not read by the model)
+    primary_eligible: true
+- id: horror
+  display_name: Horror
+  definition: 'Fear and threat drive play: being hunted, escaping, surviving or exploring something frightening.'
+  genres:
+  - id: escape_horror
+    display_name: Escape horror
+    family: horror
+    definition: Solve and flee while being hunted.
+    inclusion_criteria:
+    - 'The island''s main repeated activity is: solve and flee while being hunted.'
+    exclusion_notes:
+    - Judge what players do most of a session; theme, title words and creator tags alone are not enough.
+    example_games:
+    - (not read by the model)
+    primary_eligible: true
+  - id: extraction_horror
+    display_name: Extraction horror
+    family: horror
+    definition: Go in, collect to a quota, get out, upgrade.
+    inclusion_criteria:
+    - 'The island''s main repeated activity is: go in, collect to a quota, get out, upgrade.'
+    exclusion_notes:
+    - Judge what players do most of a session; theme, title words and creator tags alone are not enough.
+    example_games:
+    - (not read by the model)
+    primary_eligible: true
+  - id: hide_survive
+    display_name: Hide and survive
+    family: horror
+    definition: Hide from a hunter until time runs out.
+    inclusion_criteria:
+    - 'The island''s main repeated activity is: hide from a hunter until time runs out.'
+    exclusion_notes:
+    - Judge what players do most of a session; theme, title words and creator tags alone are not enough.
+    example_games:
+    - (not read by the model)
+    primary_eligible: true
+  - id: story_horror
+    display_name: Story horror
+    family: horror
+    definition: Linear scares with a plot, played once.
+    inclusion_criteria:
+    - 'The island''s main repeated activity is: linear scares with a plot, played once.'
+    exclusion_notes:
+    - Judge what players do most of a session; theme, title words and creator tags alone are not enough.
+    example_games:
+    - (not read by the model)
+    primary_eligible: true
+- id: party_minigames
+  display_name: Party & Mini Games
+  definition: Short social rounds with simple rules, chaos or hidden roles, played with or against a group.
+  genres:
+  - id: last_one_standing
+    display_name: Last one standing
+    family: party_minigames
+    definition: One arena, random chaos, one winner.
+    inclusion_criteria:
+    - 'The island''s main repeated activity is: one arena, random chaos, one winner.'
+    exclusion_notes:
+    - Judge what players do most of a session; theme, title words and creator tags alone are not enough.
+    example_games:
+    - (not read by the model)
+    primary_eligible: true
+  - id: minigame_collection
+    display_name: Minigame collection
+    family: party_minigames
+    definition: A rotation of short different games.
+    inclusion_criteria:
+    - 'The island''s main repeated activity is: a rotation of short different games.'
+    exclusion_notes:
+    - Judge what players do most of a session; theme, title words and creator tags alone are not enough.
+    example_games:
+    - (not read by the model)
+    primary_eligible: true
+  - id: hidden_role
+    display_name: Hidden role
+    family: party_minigames
+    definition: Secret killer or impostor among players.
+    inclusion_criteria:
+    - 'The island''s main repeated activity is: secret killer or impostor among players.'
+    exclusion_notes:
+    - Judge what players do most of a session; theme, title words and creator tags alone are not enough.
+    example_games:
+    - (not read by the model)
+    primary_eligible: true
+  - id: prop_hunt
+    display_name: Prop hunt
+    family: party_minigames
+    definition: Hiders disguise as objects, seekers find them.
+    inclusion_criteria:
+    - 'The island''s main repeated activity is: hiders disguise as objects, seekers find them.'
+    exclusion_notes:
+    - Judge what players do most of a session; theme, title words and creator tags alone are not enough.
+    example_games:
+    - (not read by the model)
+    primary_eligible: true
+  - id: quiz
+    display_name: Quiz
+    family: party_minigames
+    definition: Answer questions to stay in (music quizzes belong to Music & Rhythm).
+    inclusion_criteria:
+    - 'The island''s main repeated activity is: answer questions to stay in (music quizzes belong to Music
+      & Rhythm).'
+    exclusion_notes:
+    - Judge what players do most of a session; theme, title words and creator tags alone are not enough.
+    example_games:
+    - (not read by the model)
+    primary_eligible: true
+- id: adventure_rpg
+  display_name: Adventure & RPG
+  definition: Exploring, fighting and growing a character through quests, gear, levels or bosses.
+  genres:
+  - id: action_rpg
+    display_name: Action RPG
+    family: adventure_rpg
+    definition: Fight, level up, collect gear.
+    inclusion_criteria:
+    - 'The island''s main repeated activity is: fight, level up, collect gear.'
+    exclusion_notes:
+    - Judge what players do most of a session; theme, title words and creator tags alone are not enough.
+    example_games:
+    - (not read by the model)
+    primary_eligible: true
+  - id: boss_rush
+    display_name: Boss rush
+    family: adventure_rpg
+    definition: Fights against large bosses are the content.
+    inclusion_criteria:
+    - 'The island''s main repeated activity is: fights against large bosses are the content.'
+    exclusion_notes:
+    - Judge what players do most of a session; theme, title words and creator tags alone are not enough.
+    example_games:
+    - (not read by the model)
+    primary_eligible: true
+  - id: story_adventure
+    display_name: Story adventure
+    family: adventure_rpg
+    definition: Follow a plot through set scenes.
+    inclusion_criteria:
+    - 'The island''s main repeated activity is: follow a plot through set scenes.'
+    exclusion_notes:
+    - Judge what players do most of a session; theme, title words and creator tags alone are not enough.
+    example_games:
+    - (not read by the model)
+    primary_eligible: true
+  - id: exploration
+    display_name: Exploration
+    family: adventure_rpg
+    definition: Roam and discover, low pressure.
+    inclusion_criteria:
+    - 'The island''s main repeated activity is: roam and discover, low pressure.'
+    exclusion_notes:
+    - Judge what players do most of a session; theme, title words and creator tags alone are not enough.
+    example_games:
+    - (not read by the model)
+    primary_eligible: true
+- id: roleplaying_social
+  display_name: Roleplaying & Social
+  definition: Acting out roles, hanging out, chatting or dressing up with other players is the point.
+  genres:
+  - id: life_roleplay
+    display_name: Life roleplay
+    family: roleplaying_social
+    definition: Town or city, pick a job, act it out.
+    inclusion_criteria:
+    - 'The island''s main repeated activity is: town or city, pick a job, act it out.'
+    exclusion_notes:
+    - Judge what players do most of a session; theme, title words and creator tags alone are not enough.
+    example_games:
+    - (not read by the model)
+    primary_eligible: true
+  - id: hangout
+    display_name: Hangout
+    family: roleplaying_social
+    definition: Talk and emote, no goal.
+    inclusion_criteria:
+    - 'The island''s main repeated activity is: talk and emote, no goal.'
+    exclusion_notes:
+    - Judge what players do most of a session; theme, title words and creator tags alone are not enough.
+    example_games:
+    - (not read by the model)
+    primary_eligible: true
+  - id: dress_up
+    display_name: Dress-up
+    family: roleplaying_social
+    definition: Outfit contests and voting.
+    inclusion_criteria:
+    - 'The island''s main repeated activity is: outfit contests and voting.'
+    exclusion_notes:
+    - Judge what players do most of a session; theme, title words and creator tags alone are not enough.
+    example_games:
+    - (not read by the model)
+    primary_eligible: true
+- id: survival
+  display_name: Survival
+  definition: Staying alive against enemies, the environment or other players for as long as possible.
+  genres:
+  - id: wave_survival
+    display_name: Wave survival
+    family: survival
+    definition: Hold out against rounds of enemies.
+    inclusion_criteria:
+    - 'The island''s main repeated activity is: hold out against rounds of enemies.'
+    exclusion_notes:
+    - Judge what players do most of a session; theme, title words and creator tags alone are not enough.
+    example_games:
+    - (not read by the model)
+    primary_eligible: true
+  - id: open_world_survival
+    display_name: Open-world survival
+    family: survival
+    definition: Gather, craft, stay alive over time.
+    inclusion_criteria:
+    - 'The island''s main repeated activity is: gather, craft, stay alive over time.'
+    exclusion_notes:
+    - Judge what players do most of a session; theme, title words and creator tags alone are not enough.
+    example_games:
+    - (not read by the model)
+    primary_eligible: true
+  - id: one_vs_all
+    display_name: 1 vs all
+    family: survival
+    definition: One powerful player against everyone else.
+    inclusion_criteria:
+    - 'The island''s main repeated activity is: one powerful player against everyone else.'
+    exclusion_notes:
+    - Judge what players do most of a session; theme, title words and creator tags alone are not enough.
+    example_games:
+    - (not read by the model)
+    primary_eligible: true
+- id: strategy
+  display_name: Strategy
+  definition: Planning, positioning and resource decisions decide the outcome more than reflexes.
+  genres:
+  - id: tower_defense
+    display_name: Tower defense
+    family: strategy
+    definition: Place defenders to stop a path of enemies.
+    inclusion_criteria:
+    - 'The island''s main repeated activity is: place defenders to stop a path of enemies.'
+    exclusion_notes:
+    - Judge what players do most of a session; theme, title words and creator tags alone are not enough.
+    example_games:
+    - (not read by the model)
+    primary_eligible: true
+  - id: base_pvp
+    display_name: Base PvP
+    family: strategy
+    definition: Teams build or hold bases and raid each other.
+    inclusion_criteria:
+    - 'The island''s main repeated activity is: teams build or hold bases and raid each other.'
+    exclusion_notes:
+    - Judge what players do most of a session; theme, title words and creator tags alone are not enough.
+    example_games:
+    - (not read by the model)
+    primary_eligible: true
+  - id: board_card
+    display_name: Board and card
+    family: strategy
+    definition: Turn-based tabletop games.
+    inclusion_criteria:
+    - 'The island''s main repeated activity is: turn-based tabletop games.'
+    exclusion_notes:
+    - Judge what players do most of a session; theme, title words and creator tags alone are not enough.
+    example_games:
+    - (not read by the model)
+    primary_eligible: true
+- id: sports_racing
+  display_name: Sports & Racing
+  definition: A real sport's rules, a race to the line, or vehicle stunts.
+  genres:
+  - id: racing
+    display_name: Racing
+    family: sports_racing
+    definition: First across the line.
+    inclusion_criteria:
+    - 'The island''s main repeated activity is: first across the line.'
+    exclusion_notes:
+    - Judge what players do most of a session; theme, title words and creator tags alone are not enough.
+    example_games:
+    - (not read by the model)
+    primary_eligible: true
+  - id: sports
+    display_name: Sports
+    family: sports_racing
+    definition: A real sport's rules.
+    inclusion_criteria:
+    - 'The island''s main repeated activity is: a real sport''s rules.'
+    exclusion_notes:
+    - Judge what players do most of a session; theme, title words and creator tags alone are not enough.
+    example_games:
+    - (not read by the model)
+    primary_eligible: true
+  - id: stunt_ramp
+    display_name: Stunt and ramp
+    family: sports_racing
+    definition: Launch vehicles for distance or spectacle.
+    inclusion_criteria:
+    - 'The island''s main repeated activity is: launch vehicles for distance or spectacle.'
+    exclusion_notes:
+    - Judge what players do most of a session; theme, title words and creator tags alone are not enough.
+    example_games:
+    - (not read by the model)
+    primary_eligible: true
+- id: music_rhythm
+  display_name: Music & Rhythm
+  definition: 'Music is the mechanic or the content: playing in time, naming songs, or watching a show.'
+  genres:
+  - id: rhythm_play
+    display_name: Rhythm play
+    family: music_rhythm
+    definition: Hit inputs in time with music.
+    inclusion_criteria:
+    - 'The island''s main repeated activity is: hit inputs in time with music.'
+    exclusion_notes:
+    - Judge what players do most of a session; theme, title words and creator tags alone are not enough.
+    example_games:
+    - (not read by the model)
+    primary_eligible: true
+  - id: music_quiz
+    display_name: Music quiz
+    family: music_rhythm
+    definition: Name the song or sound.
+    inclusion_criteria:
+    - 'The island''s main repeated activity is: name the song or sound.'
+    exclusion_notes:
+    - Judge what players do most of a session; theme, title words and creator tags alone are not enough.
+    example_games:
+    - (not read by the model)
+    primary_eligible: true
+  - id: concert
+    display_name: Concert
+    family: music_rhythm
+    definition: Watch or perform music, no scoring.
+    inclusion_criteria:
+    - 'The island''s main repeated activity is: watch or perform music, no scoring.'
+    exclusion_notes:
+    - Judge what players do most of a session; theme, title words and creator tags alone are not enough.
+    example_games:
+    - (not read by the model)
+    primary_eligible: true
+- id: roguelike
+  display_name: Roguelike
+  definition: Each run starts fresh; random rewards or upgrades between rooms or areas change the next
+    attempt.
+  genres:
+  - id: run_based_action
+    display_name: Run-based action
+    family: roguelike
+    definition: Fresh run each time, random upgrades, fight through.
+    inclusion_criteria:
+    - 'The island''s main repeated activity is: fresh run each time, random upgrades, fight through.'
+    exclusion_notes:
+    - Judge what players do most of a session; theme, title words and creator tags alone are not enough.
+    example_games:
+    - (not read by the model)
+    primary_eligible: true
+  - id: run_based_survival
+    display_name: Run-based survival
+    family: roguelike
+    definition: Fresh run each time, last as long as possible.
+    inclusion_criteria:
+    - 'The island''s main repeated activity is: fresh run each time, last as long as possible.'
+    exclusion_notes:
+    - Judge what players do most of a session; theme, title words and creator tags alone are not enough.
+    example_games:
+    - (not read by the model)
+    primary_eligible: true
+tags:
+- id: players_co_op
+  label: Co-op
+  category: players
+  definition: Players team up against computer-controlled enemies or a shared challenge.
+  evidence_class: documentary
+  preferred_evidence:
+  - store_metadata
+  allowed_evidence:
+  - store_metadata
+  - gameplay_image
+  - gameplay_clip
+  instructions: 'The island page text is the creator''s own description: a source claim, not a confirmed
+    fact.'
+- id: players_team_vs_team
+  label: Team vs team
+  category: players
+  definition: Players are split into teams that compete against each other.
+  evidence_class: documentary
+  preferred_evidence:
+  - store_metadata
+  allowed_evidence:
+  - store_metadata
+  - gameplay_image
+  - gameplay_clip
+  instructions: 'The island page text is the creator''s own description: a source claim, not a confirmed
+    fact.'
+- id: progress_rebirth
+  label: Rebirth or prestige
+  category: progress
+  definition: Players can reset their progress in exchange for a lasting boost or multiplier.
+  evidence_class: documentary
+  preferred_evidence:
+  - store_metadata
+  allowed_evidence:
+  - store_metadata
+  - gameplay_image
+  - gameplay_clip
+  instructions: 'The island page text is the creator''s own description: a source claim, not a confirmed
+    fact.'
+- id: progress_collection
+  label: Collection
+  category: progress
+  definition: Collecting a set of items, pets or characters is an ongoing goal.
+  evidence_class: documentary
+  preferred_evidence:
+  - store_metadata
+  allowed_evidence:
+  - store_metadata
+  - gameplay_image
+  - gameplay_clip
+  instructions: 'The island page text is the creator''s own description: a source claim, not a confirmed
+    fact.'
