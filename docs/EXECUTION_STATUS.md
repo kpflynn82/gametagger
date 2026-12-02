@@ -896,16 +896,22 @@ The owner asked to repeat the November 12 method on more islands. The first run'
 * **Retention check, still negative:** creator genre explains about 28% of the variance in D7,
   assigned genre about 22%, assigned subgenre about 34% (47 groups, so not a fair win). The top-50
   sample is drawn through Epic's rows, so it cannot test whether tags predict retention.
-* **Jev cross-check (not run yet):** `experiments/fortnite-jev-check/` builds a Fortnite taxonomy
-  (13 families, 49 genres, 4 tags) and sends 10 islands' page text through the metered Jev gateway
-  with a hard ledger cap; 4 offline tests. The 10-island sample is on the owner's Mac (outside the
-  repo) with a double-click launcher that clones this branch into its own folder, so it never
-  touches the main working copy. Cap $1.00 (owner approved $1 on 2026-11-12 and again 2026-12-01).
+* **Jev cross-check (run by the owner on his Mac, 2026-12-01 19:25 PT):**
+  `experiments/fortnite-jev-check/` builds a Fortnite taxonomy (13 families, 49 genres, 4 tags)
+  and sends 10 islands' page text through the metered Jev gateway with a hard ledger cap; 4 offline
+  tests. A double-click launcher outside the repo clones this branch into its own folder, so the
+  main working copy was not touched. Cap $1.00 (owner approved $1). Result: Jev judged 9 of 10 and
+  held back on one (insufficient evidence). Genre agreement with Claude 8 of 9. Of Claude's 6
+  "misfiled" calls Jev agreed on 4, disagreed on 1 (Game of Pain 2: Party 0.37, insufficient 0.33,
+  Strategy 0.22) and abstained on 1; it agreed on all 4 "matches". Subgenre agreement 5 of 9, plus
+  The Morgue Shift where both gave no subgenre (night-shift gap). Where subgenres differed, Jev
+  returned insufficient evidence rather than another subgenre. Results stay in the Mac's git-ignored
+  `benchmark-runs/fortnite-jev-check/`.
 * **Outputs (outside the repo; third-party text stays out of git):** a new private prototypes page
   (647 islands, with a "Gaps in the list" panel); a "Second run" section in the owner's tag-list
   sign-off doc. The public run-1 page was left unchanged.
 
-Spend: $0 so far (no paid inference; the Jev check has not run).
-Left: the owner runs the Jev check and Claude adds its agreement numbers; a person hand-checks a
+Spend: $0.0021 (Jev, 10 requests, from the Mac's own ledger).
+Left: a person hand-checks a
 sample of the 537 new calls; decide which gaps become subgenres; draw a sample not shaped by
 Epic's rows before testing whether tags predict retention.
