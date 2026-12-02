@@ -869,3 +869,43 @@ links to, so he can hand the URL out.
 
 Spend: none.
 Left: nothing required. The streamer walkthrough is linked from its own site, not embedded.
+
+### Fortnite second tagging run: top 50 per genre (December 1, 2026, cloud session + owner's Chrome)
+
+The owner asked to repeat the November 12 method on more islands. The first run's entries
+(evidence pilot, genre-gap read, video pass, dashboard) are on the unmerged branch
+`claude/fortnite-evidence-pilot`; this entry is on `claude/fortnite-run2`.
+
+* **Sample:** the top 50 in each of Discover's 13 genres from the collector's December 1
+  `summary.json`: 647 islands. 110 were tagged on November 12 and keep those tags; 537 are new.
+* **Evidence:** each new island's "About this island" text, read in the owner's Chrome (same-origin
+  fetch, about 7 s apart; no 403s at that pace; 7 pages returned 404), and the three auto-generated
+  still frames of one YouTube video per island (no video was played). The strict video rule from
+  run 1 held: a video matched to several islands, a generic or Roblox-only video, or the wrong
+  island counts as unusable.
+* **Measured:** 184 of the 612 judgeable islands (30%) sit in the wrong genre's row, the same rate
+  as run 1's 38 of 128. Worst rows: Adventure & RPG 41 of 48 (31 are incremental "+1" games),
+  Survival 28 of 46 (17 are boss-survival maps, closest fit Boss rush), Strategy 18 of 32, Battle
+  Royale 23 of 50 (14 box-fight maps). 35 could not be judged: 21 have no home in the 49
+  subgenres (17 are puzzle escape rooms, all in the Strategy row), 14 had too little evidence.
+  A usable video was found for 290 of the 537 new islands (54%, against 76% in run 1); video
+  changed 4 calls. 47 of the 49 subgenres are used.
+* **Gaps for the next tag list:** night-shift anomaly horror (11), puzzle escape rooms (17), boss
+  survival (17), open-world drive-and-fight sandboxes (20), plus hide and seek, infection, snake
+  arenas and melee battlegrounds (2-3 each).
+* **Retention check, still negative:** creator genre explains about 28% of the variance in D7,
+  assigned genre about 22%, assigned subgenre about 34% (47 groups, so not a fair win). The top-50
+  sample is drawn through Epic's rows, so it cannot test whether tags predict retention.
+* **Jev cross-check (not run yet):** `experiments/fortnite-jev-check/` builds a Fortnite taxonomy
+  (13 families, 49 genres, 4 tags) and sends 10 islands' page text through the metered Jev gateway
+  with a hard ledger cap; 4 offline tests. The 10-island sample is on the owner's Mac (outside the
+  repo) with a double-click launcher that clones this branch into its own folder, so it never
+  touches the main working copy. Cap $1.00 (owner approved $1 on 2026-11-12 and again 2026-12-01).
+* **Outputs (outside the repo; third-party text stays out of git):** a new private prototypes page
+  (647 islands, with a "Gaps in the list" panel); a "Second run" section in the owner's tag-list
+  sign-off doc. The public run-1 page was left unchanged.
+
+Spend: $0 so far (no paid inference; the Jev check has not run).
+Left: the owner runs the Jev check and Claude adds its agreement numbers; a person hand-checks a
+sample of the 537 new calls; decide which gaps become subgenres; draw a sample not shaped by
+Epic's rows before testing whether tags predict retention.
