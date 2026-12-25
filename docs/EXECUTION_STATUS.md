@@ -884,3 +884,29 @@ saying so. Islands that leave a genre's top 50 are meant to stay tracked for 14 
   delay or split the run rather than lowering the limit.
 
 Spend: none.
+
+### Public site: missing games and wrong statements (December 24, 2026)
+
+From the same audit. Edited in `dashboard-template.html`, then rebuilt with `refresh_web.py`;
+`web/benchmark.html` and `web/discovery.html` were edited by hand, as their notes say to.
+
+* **Games page:** it showed only the 150 top-grossing games. It now starts at all 268, with its
+  own list switch, and search covers whichever list is chosen. Back closes an open profile.
+* **Request a game:** the claude.ai board opens only for the owner, so the public links now open
+  a new GitHub issue.
+* **Genre checks that did not finish** (Deadlock, Evony, Last Asylum: Plague, Dragon Ball Legends,
+  Hunting Sniper) are no longer described as "not decided" or "too little evidence". On
+  `/discovery`, 47 of 50 is now 46 of 50 for the same reason.
+* **Cost:** the comparison tile shows 15.3 cents, from the same run as the other tiles. The 3.5
+  cent figure is a half-price batch test and is labelled as one in the text.
+* **Haiku:** the social card, report and post now say that 34 of Haiku's 100 answers could not be
+  read and count as finding nothing (`unreadable_answers` in `results/summary.json`, counted from
+  `per-game.jsonl`).
+* **Wording:** the film is 95 seconds, the site no longer says every tag is traced to evidence it
+  does not show, Roblox data arrives about twice a day, and `/discovery` no longer says the owner
+  is looking for a role.
+* **Checked:** Chromium at 1280 and 390 px on all pages; no page errors.
+
+Spend: none.
+Left: 14 single tag answers failed and still count as "not enough evidence"; `/discovery` has no
+preview image; `/benchmark` scrolls sideways by 4 px on a phone (it did before).
