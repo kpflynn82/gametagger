@@ -182,3 +182,16 @@ def test_tag_changes_are_recorded_and_dropped_islands_stay_tracked(tmp_path):
     # After the keep-tracking period, A is no longer collected.
     much_later = NOW + timedelta(days=fr.KEEP_TRACKING_DAYS + 1)
     assert fr.collect(api, tmp_path, now=much_later, top=2)["islands_tracked"] == 2
+
+
+def test_islands_over_the_limit_are_reported_not_silently_skipped(tmp_path, monkeypatch):
+    api = FakeFortnite({"horror": ["A", "B", "C"]})
+    within = fr.collect(api, tmp_path, now=NOW, top=3)
+    assert within["islands_tracked"] == 3 and within["islands_dropped"] == 0
+    assert not within["notes"]
+
+    monkeypatch.setattr(fr, "MAX_TRACKED", 2)
+    over = fr.collect(api, tmp_path, now=NOW, top=3)
+    assert over["islands_tracked"] == 2 and over["islands_dropped"] == 1
+    assert over["notes"] == ["1 qualifying island(s) skipped: the limit is 2"]
+    assert _load(tmp_path / "last_run.json")["islands_dropped"] == 1
