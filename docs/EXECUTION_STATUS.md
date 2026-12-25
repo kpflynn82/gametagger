@@ -934,11 +934,16 @@ Branch `claude/fortnite-safer-saving`.
 
 * **Problem:** GitHub starts the 21:17 UTC run as late as 06:57 the next day. It was filed under
   the new date, and the next run of that date wrote over it. 30 of 72 runs were missing from the
-  day files this way.
+  day files, 28 of them this way.
 * **Fix:** a run that starts before 09:00 UTC belongs to the evening before, and no run removes
   another one (`other_runs`). `runs.json` logs each run with the hours since the one before, and a
   gap over 20 hours is noted. Files are written whole or not at all. An island that Epic answers
   with 404 gets `not_found_since`. Files saved the old way still read.
+* **A run that passed midnight lost most of its islands.** The seven-day window was fixed at the
+  start, so after midnight Epic refused it (HTTP 400) and the run stopped after 25 refusals. On
+  December 19 it read 419 of 1,500. The window now follows the clock.
+* **A damaged file or a clashing push can no longer lose a run.** A damaged day file or log is set
+  aside as `.broken`, and a refused push is put on top of the newer data and tried again.
 * Requests to Epic are unchanged.
 * **Checked:** offline tests, `ruff check`, `ruff format --check`. `restore` was tried on a copy of
   the data branch: 42 looks became 72, with none repeated. Nothing has run on GitHub yet.

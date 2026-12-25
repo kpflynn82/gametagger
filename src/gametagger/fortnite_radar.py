@@ -259,7 +259,13 @@ def save_rankings(out: Path, now: datetime, rankings: dict[str, dict[str, Any]])
     day, slot = run_day(now)
     path = out / "rankings" / f"{day.isoformat()}.json"
     entry = {"collected_at": now.isoformat(), "slot": slot, "genres": rankings}
-    kept = [r for r in runs_in(_read(path, None)) if r["collected_at"] != entry["collected_at"]]
+    try:
+        kept = [r for r in runs_in(_read(path, None)) if r["collected_at"] != entry["collected_at"]]
+        for run in kept:
+            datetime.fromisoformat(run["collected_at"])
+    except DAMAGED:
+        _set_aside(path)
+        kept = []
     runs = sorted([*kept, entry], key=lambda run: run["collected_at"])
     # A file from before the change can hold a run that belongs to the day before. It stays, but
     # it does not speak for this day once a run of this day exists.
@@ -270,11 +276,26 @@ def save_rankings(out: Path, now: datetime, rankings: dict[str, dict[str, Any]])
     return day
 
 
+def _saved_log(out: Path) -> list[dict[str, Any]]:
+    """The run log so far. A damaged log is set aside, so it can never stop a run."""
+    for name in ("runs.json", "last_run.json"):  # the first run with a log starts from last_run
+        try:
+            saved = _read(out / name, None)
+            if not saved:
+                continue
+            if name == "last_run.json":
+                saved = [{key: saved.get(key) for key in ("collected_at", "ok")}]
+            for entry in saved:
+                datetime.fromisoformat(entry["collected_at"])
+            return saved
+        except DAMAGED:
+            _set_aside(out / name)
+    return []
+
+
 def log_run(out: Path, report: dict[str, Any]) -> dict[str, Any]:
     """Add the time since the previous run to a report, note a gap, and save both records."""
-    log: list[dict[str, Any]] = _read(out / "runs.json", [])
-    if not log and (before := _read(out / "last_run.json", None)):
-        log = [{key: before.get(key) for key in ("collected_at", "ok")}]  # first run with a log
+    log = _saved_log(out)
     now = datetime.fromisoformat(report["collected_at"])
 
     def hours_since(entry: dict[str, Any] | None) -> float | None:
@@ -335,10 +356,22 @@ def choose_tracked(
 
 
 def collect(
-    fetch: Fetch, out: Path, *, now: datetime | None = None, top: int = DEFAULT_TOP
+    fetch: Fetch,
+    out: Path,
+    *,
+    now: datetime | None = None,
+    top: int = DEFAULT_TOP,
+    clock: Callable[[], datetime] | None = None,
 ) -> dict[str, Any]:
-    """Run one collection and write every output file. Returns the run report."""
-    now = now or datetime.now(UTC)
+    """Run one collection and write every output file. Returns the run report.
+
+    `now` is when the run started. `clock` tells the time during the run: Epic refuses a window
+    that starts more than seven days back, so a run that passes midnight must move it along.
+    """
+    if clock is None:
+        started = now
+        clock = (lambda: started) if started else (lambda: datetime.now(UTC))
+    now = now or clock()
     notes: list[str] = []
 
     genres = fetch_genres(fetch)
@@ -389,13 +422,13 @@ def collect(
                 )
             island.update({key: value for key, value in details.items() if value is not None})
             try:
-                payload = fetch(metrics_url(code, now, window=window is not False))
+                payload = fetch(metrics_url(code, clock(), window=window is not False))
                 window = window is not False
             except HTTPError as err:
                 if window is not None:
                     raise
                 # Undecided: the plain call tells a refused form apart from a bad island.
-                payload = fetch(metrics_url(code, now, window=False))
+                payload = fetch(metrics_url(code, clock(), window=False))
                 window = False
                 notes.append(f"date-window request refused ({_status(err)}); using the default")
             fresh = parse_metrics(payload)
@@ -503,6 +536,16 @@ def _read(path: Path, default: Any) -> Any:
     if not path.exists():
         return default
     return json.loads(path.read_text())
+
+
+# What reading a damaged file can raise: broken text, a missing key or the wrong kind of value.
+DAMAGED = (ValueError, KeyError, TypeError, AttributeError)
+
+
+def _set_aside(path: Path) -> None:
+    """Keep a damaged file under another name, so that a run can go on and save its own data."""
+    print(f"{path.name} is damaged; kept as {path.name}.broken", file=sys.stderr)
+    os.replace(path, path.with_name(path.name + ".broken"))
 
 
 def _write(path: Path, payload: Any) -> None:

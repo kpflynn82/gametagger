@@ -68,7 +68,14 @@ jobs:
         run: |
           git config user.name "fortnite-radar-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          find . -name '*.part' -not -path './.git/*' -delete  # half files from a cut-off run
           git add -A
           if git diff --cached --quiet; then echo "nothing new"; exit 0; fi
           git commit -q -m "Fortnite radar snapshot $(date -u +%Y-%m-%dT%H:%MZ)"
-          git push -q origin fortnite-data
+          # If something else was pushed during the run, put this run on top of it and try again.
+          for attempt in 1 2 3; do
+            git push -q origin fortnite-data && exit 0
+            git pull -q --rebase origin fortnite-data || { git rebase --abort; break; }
+          done
+          echo "::error title=Fortnite radar data was not saved::the push to fortnite-data failed"
+          exit 1

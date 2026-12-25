@@ -6,6 +6,7 @@ import json
 import subprocess
 from datetime import UTC, datetime, timedelta
 from urllib.error import HTTPError
+from urllib.parse import parse_qs, urlsplit
 
 import pytest
 
@@ -322,3 +323,47 @@ def test_restore_brings_back_runs_that_were_written_over(tmp_path):
     # The run from 01:00 belongs to the evening of the 12th, a day that had no file at all.
     assert _ranks_file(out, "2026-11-12")["genres"]["horror"]["codes"] == ["LATE"]
     assert _ranks_file(out, "2026-11-13")["genres"]["horror"]["codes"] == ["DAY"]
+
+
+@pytest.mark.parametrize("damage", ['{"genres": {', '{"genres": {}}', "[1, 2]", '"text"'])
+def test_a_damaged_file_never_stops_a_run(tmp_path, capsys, damage):
+    ranks = tmp_path / "rankings" / "2026-11-12.json"
+    ranks.parent.mkdir()
+    for path in (ranks, tmp_path / "runs.json", tmp_path / "last_run.json"):
+        path.write_text(damage)
+
+    report = fr.collect(FakeFortnite({"shooter": ["A", "B"]}), tmp_path, now=NOW)
+
+    assert report["ok"] and report["islands_collected"] == 2
+    assert _load(ranks)["genres"]["shooter"]["codes"] == ["A", "B"]
+    assert [entry["ok"] for entry in _load(tmp_path / "runs.json")] == [True]
+    for name in ("rankings/2026-11-12.json", "runs.json"):
+        assert (tmp_path / f"{name}.broken").read_text() == damage
+    assert "runs.json is damaged" in capsys.readouterr().err
+
+
+def test_a_run_that_passes_midnight_keeps_reading(tmp_path):
+    start = datetime(2026, 12, 19, 23, 53, tzinfo=UTC)
+    minutes = iter(range(0, 10_000, 5))
+    time = {"now": start}
+
+    def clock() -> datetime:
+        time["now"] = start + timedelta(minutes=next(minutes))
+        return time["now"]
+
+    class Strict(FakeFortnite):
+        """Refuses a window that starts on a day more than seven days back, as Epic does."""
+
+        def __call__(self, url: str):
+            if "from=" in url:
+                first = datetime.fromisoformat(parse_qs(urlsplit(url).query)["from"][0])
+                if (time["now"].date() - first.date()).days > fr.HISTORY_DAYS:
+                    raise HTTPError(url, 400, "bad request", None, None)
+            return super().__call__(url)
+
+    codes = [f"I{number}" for number in range(40)]
+    report = fr.collect(Strict({"horror": codes}), tmp_path, now=start, clock=clock)
+
+    assert time["now"].date() > start.date()  # it did pass midnight
+    assert report["islands_collected"] == 40 and report["islands_failed"] == 0
+    assert report["day"] == "2026-12-19"
