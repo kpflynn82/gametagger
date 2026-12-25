@@ -21,19 +21,29 @@ genre and tags are whatever the creator selected; this module never assigns a ge
 A metric the API leaves empty is stored as null and means "not reported", never zero.
 
 Outputs in the data directory:
-- rankings/YYYY-MM-DD.json  each genre's rank order (up to 100 islands) as last seen that UTC day
+- rankings/YYYY-MM-DD.json  each genre's rank order (up to 100 islands) at the first run that
+                            belongs to that day; "other_runs" keeps every later run in full
 - islands.json              every island tracked so far: title, creator, creator tags, the
                             genres and best rank it was seen at, first and last ranked dates
 - metrics/<code>.json       one file per island: every daily bucket seen so far, merged
 - summary.json              the latest ranks joined to each island's last finished day of numbers
                             (what a dashboard reads)
 - last_run.json             when the last run happened, what it covered, and anything that failed
+- runs.json                 one line per run: when, which day it belongs to, hours since the last
+
+Which day a run belongs to: the evening run is scheduled for 21:17 UTC, but GitHub often starts it
+after midnight (the latest so far was 06:57). Until December 25, 2026 such a run was filed under the
+new date, and the next run of that date wrote over it. Now a run that starts before 09:00 UTC
+belongs to the evening of the day before, and no run removes another one. Files written the old
+way still read the same: they have no "day", "slot" or "other_runs".
 """
 
 from __future__ import annotations
 
 import argparse
 import json
+import os
+import subprocess
 import sys
 import time
 import traceback
@@ -67,6 +77,9 @@ KEEP_TRACKING_DAYS = 14  # keep collecting an island this long after it leaves t
 MAX_TRACKED = 3000
 HISTORY_DAYS = 7  # the longest window the API serves
 FAILURE_LIMIT = 25  # consecutive failed islands before the run stops asking
+MORNING_STARTS_AT = 9  # UTC hour of the first scheduled run; earlier starts are late evening runs
+EVENING_STARTS_AT = 21
+GAP_HOURS = 20  # two runs a day are about 12 hours apart, up to 18 when GitHub starts one late
 
 Fetch = Callable[[str], Any]
 
@@ -226,6 +239,79 @@ def latest_complete(
     return (finished[-1], days[finished[-1]]) if finished else (None, {})
 
 
+def run_day(now: datetime) -> tuple[date, str]:
+    """The day and the slot (morning or evening) that a run belongs to."""
+    if now.hour < MORNING_STARTS_AT:
+        return now.date() - timedelta(days=1), "evening"
+    return now.date(), "evening" if now.hour >= EVENING_STARTS_AT else "morning"
+
+
+def runs_in(saved: dict[str, Any] | None) -> list[dict[str, Any]]:
+    """Every run kept in one rankings file, oldest first. Reads old and new files alike."""
+    if not saved:
+        return []
+    first = {key: saved[key] for key in ("collected_at", "slot", "genres") if key in saved}
+    return sorted([first, *saved.get("other_runs", [])], key=lambda run: run["collected_at"])
+
+
+def save_rankings(out: Path, now: datetime, rankings: dict[str, dict[str, Any]]) -> date:
+    """File a run under the day it belongs to, beside the runs already there. Returns the day."""
+    day, slot = run_day(now)
+    path = out / "rankings" / f"{day.isoformat()}.json"
+    entry = {"collected_at": now.isoformat(), "slot": slot, "genres": rankings}
+    kept = [r for r in runs_in(_read(path, None)) if r["collected_at"] != entry["collected_at"]]
+    runs = sorted([*kept, entry], key=lambda run: run["collected_at"])
+    # A file from before the change can hold a run that belongs to the day before. It stays, but
+    # it does not speak for this day once a run of this day exists.
+    own = [r for r in runs if run_day(datetime.fromisoformat(r["collected_at"]))[0] == day]
+    first = own[0]
+    others = [run for run in runs if run is not first]
+    _write(path, {"day": day.isoformat(), **first, "other_runs": others})
+    return day
+
+
+def log_run(out: Path, report: dict[str, Any]) -> dict[str, Any]:
+    """Add the time since the previous run to a report, note a gap, and save both records."""
+    log: list[dict[str, Any]] = _read(out / "runs.json", [])
+    if not log and (before := _read(out / "last_run.json", None)):
+        log = [{key: before.get(key) for key in ("collected_at", "ok")}]  # first run with a log
+    now = datetime.fromisoformat(report["collected_at"])
+
+    def hours_since(entry: dict[str, Any] | None) -> float | None:
+        if not entry:
+            return None
+        return round(
+            (now - datetime.fromisoformat(entry["collected_at"])).total_seconds() / 3600, 1
+        )
+
+    last_good = next((entry for entry in reversed(log) if entry.get("ok")), None)
+    report["hours_since_previous_run"] = hours_since(log[-1] if log else None)
+    report["hours_since_last_good_run"] = gap = hours_since(last_good)
+    if gap is not None and gap > GAP_HOURS:
+        note = f"gap: {gap} hours since the last good run (about 12 is normal)"
+        if gap > (HISTORY_DAYS - 1) * 24:  # the window is today plus six finished days
+            note += "; some days of numbers are lost for good"
+        else:
+            note += "; rank changes in between were not seen, the daily numbers are complete"
+        report.setdefault("notes", []).append(note)
+    day, slot = run_day(now)
+    report.update(day=day.isoformat(), slot=slot)
+    keys = (
+        "collected_at",
+        "day",
+        "slot",
+        "ok",
+        "hours_since_previous_run",
+        "islands_collected",
+        "islands_failed",
+        "islands_dropped",
+    )
+    log.append({key: report.get(key) for key in keys})
+    _write(out / "runs.json", log)
+    _write(out / "last_run.json", report)
+    return report
+
+
 def choose_tracked(
     rankings: dict[str, dict[str, Any]],
     islands: dict[str, dict[str, Any]],
@@ -253,7 +339,6 @@ def collect(
 ) -> dict[str, Any]:
     """Run one collection and write every output file. Returns the run report."""
     now = now or datetime.now(UTC)
-    today = now.date()
     notes: list[str] = []
 
     genres = fetch_genres(fetch)
@@ -267,23 +352,21 @@ def collect(
         rankings[genre["slug"]] = {"displayName": genre["displayName"], **ranked}
     if not rankings:
         raise RuntimeError("no genre rankings could be read: " + "; ".join(notes))
-    _write(
-        out / "rankings" / f"{today.isoformat()}.json",
-        {"collected_at": now.isoformat(), "genres": rankings},
-    )
+    today = save_rankings(out, now, rankings)
 
     islands: dict[str, dict[str, Any]] = _read(out / "islands.json", {})
     for slug, genre in rankings.items():
         for position, code in enumerate(genre["codes"], start=1):
             island = islands.setdefault(code, {"first_seen": today.isoformat()})
-            island["last_ranked"] = today.isoformat()
+            # A late evening run belongs to the day before, so a date never moves backwards.
+            island["last_ranked"] = max(today.isoformat(), island.get("last_ranked") or "")
             seen = island.setdefault("genres", [])
             if slug not in seen:
                 seen.append(slug)
             if position < (island.get("best_rank") or 10**6):
                 island["best_rank"] = position
             if position <= top:
-                island["last_in_top"] = today.isoformat()
+                island["last_in_top"] = max(today.isoformat(), island.get("last_in_top") or "")
 
     qualifying = choose_tracked(rankings, islands, today, top)
     tracked = qualifying[:MAX_TRACKED]
@@ -319,6 +402,10 @@ def collect(
         except (HTTPError, URLError, TimeoutError, ValueError) as err:
             failed += 1
             streak += 1
+            if isinstance(err, HTTPError) and err.code == 404:
+                # Epic only serves public islands, so this usually means it was taken down or
+                # hidden. The date tells that apart from an island that only lost its rank.
+                island.setdefault("not_found_since", today.isoformat())
             if failed <= 10:
                 notes.append(f"island {code} failed: {_status(err)}")
             if streak >= FAILURE_LIMIT:
@@ -327,6 +414,7 @@ def collect(
             continue
         streak = 0
         collected += 1
+        island.pop("not_found_since", None)
         path = out / "metrics" / f"{code}.json"
         stored = _read(path, {}).get("days", {})
         _write(path, {"code": code, "days": merge_days(stored, fresh)})
@@ -348,8 +436,7 @@ def collect(
         "islands_known": len(islands),
         "notes": notes,
     }
-    _write(out / "last_run.json", report)
-    return report
+    return log_run(out, report)
 
 
 # ---------------------------------------------------------------------------------------------
@@ -419,23 +506,62 @@ def _read(path: Path, default: Any) -> Any:
 
 
 def _write(path: Path, payload: Any) -> None:
+    """Write the whole file or nothing: a run that is cut off never leaves half a file."""
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(payload, separators=(",", ":"), sort_keys=True, ensure_ascii=False))
+    draft = path.with_name(path.name + ".part")
+    draft.write_text(json.dumps(payload, separators=(",", ":"), sort_keys=True, ensure_ascii=False))
+    os.replace(draft, path)
+
+
+def restore_overwritten(out: Path, history: Path) -> int:
+    """Bring back runs that an older version wrote over. Returns how many were added.
+
+    `history` is a full clone of the data branch: every run was committed, so the rank orders that
+    a later run replaced are still there. Nothing is removed or fetched from Epic.
+    """
+
+    def git(*args: str) -> str:
+        command = ["git", "-C", str(history), *args]
+        return subprocess.run(command, capture_output=True, text=True, check=True).stdout
+
+    known = {
+        run["collected_at"]
+        for path in (out / "rankings").glob("*.json")
+        for run in runs_in(_read(path, None))
+    }
+    added = 0
+    for commit in git("log", "--reverse", "--format=%H", "--", "rankings").split():
+        only_files = ("--diff-filter=AM", "--name-only", "--format=")
+        changed = git("show", *only_files, commit, "--", "rankings").split()
+        for name in changed:
+            for run in runs_in(json.loads(git("show", f"{commit}:{name}"))):
+                if run["collected_at"] not in known:
+                    known.add(run["collected_at"])
+                    save_rankings(out, datetime.fromisoformat(run["collected_at"]), run["genres"])
+                    added += 1
+    return added
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("command", choices=("run",))
+    parser.add_argument("command", choices=("run", "restore"))
     parser.add_argument("--out", type=Path, required=True, help="data directory")
     parser.add_argument("--top", type=int, default=DEFAULT_TOP, help="islands per genre")
     parser.add_argument("--delay", type=float, default=0.4, help="seconds between requests")
+    parser.add_argument("--history", type=Path, help="for restore: a full clone of the data branch")
     args = parser.parse_args(argv)
+
+    if args.command == "restore":
+        if args.history is None:
+            parser.error("restore needs --history")
+        print(f"added {restore_overwritten(args.out, args.history)} earlier run(s)")
+        return 0
 
     try:
         report = collect(polite(http_json, args.delay), args.out, top=args.top)
     except Exception as err:  # the failure is written where the next session can read it
-        _write(
-            args.out / "last_run.json",
+        log_run(
+            args.out,
             {
                 "ok": False,
                 "collected_at": datetime.now(UTC).isoformat(),

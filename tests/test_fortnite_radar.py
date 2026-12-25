@@ -3,8 +3,11 @@
 from __future__ import annotations
 
 import json
+import subprocess
 from datetime import UTC, datetime, timedelta
 from urllib.error import HTTPError
+
+import pytest
 
 from gametagger import fortnite_radar as fr
 
@@ -195,3 +198,127 @@ def test_islands_over_the_limit_are_reported_not_silently_skipped(tmp_path, monk
     assert over["islands_tracked"] == 2 and over["islands_dropped"] == 1
     assert over["notes"] == ["1 qualifying island(s) skipped: the limit is 2"]
     assert _load(tmp_path / "last_run.json")["islands_dropped"] == 1
+
+
+def _ranks_file(tmp_path, day: str) -> dict:
+    return _load(tmp_path / "rankings" / f"{day}.json")
+
+
+def test_a_run_after_midnight_belongs_to_the_evening_before_and_replaces_nothing(tmp_path):
+    api = FakeFortnite({"horror": ["A", "B"]})
+    fr.collect(api, tmp_path, now=datetime(2026, 11, 12, 16, 0, tzinfo=UTC), top=2)
+    api.ranks["horror"] = ["B", "A"]
+    late = datetime(2026, 11, 13, 1, 21, tzinfo=UTC)  # the 21:17 run, started late by GitHub
+    report = fr.collect(api, tmp_path, now=late, top=2)
+
+    assert report["day"] == "2026-11-12" and report["slot"] == "evening"
+    assert not (tmp_path / "rankings" / "2026-11-13.json").exists()
+    saved = _ranks_file(tmp_path, "2026-11-12")
+    assert saved["genres"]["horror"]["codes"] == ["A", "B"]  # the day still reads as it did
+    assert saved["slot"] == "morning" and saved["day"] == "2026-11-12"
+    assert [run["genres"]["horror"]["codes"] for run in fr.runs_in(saved)] == [
+        ["A", "B"],
+        ["B", "A"],
+    ]
+    # The daily numbers go by the real clock: the 12th is a finished day at 01:21 on the 13th.
+    row = _load(tmp_path / "summary.json")["genres"]["horror"]["top"][0]
+    assert row["latest_complete_day"] == _stamp(12)
+
+    # The next morning gets its own file.
+    fr.collect(api, tmp_path, now=datetime(2026, 11, 13, 16, 0, tzinfo=UTC), top=2)
+    assert _ranks_file(tmp_path, "2026-11-13")["other_runs"] == []
+
+
+def test_files_saved_the_old_way_still_read_and_lose_nothing(tmp_path):
+    # The old collector filed the evening of the 12th under the 13th.
+    old = {
+        "collected_at": "2026-11-13T01:21:00+00:00",
+        "genres": {"horror": {"codes": ["OLD"], "displayName": "Horror", "total": 5}},
+    }
+    (tmp_path / "rankings").mkdir()
+    (tmp_path / "rankings" / "2026-11-13.json").write_text(json.dumps(old))
+    assert fr.runs_in(old) == [old] and fr.runs_in(None) == []
+
+    morning = datetime(2026, 11, 13, 16, 0, tzinfo=UTC)
+    fr.collect(FakeFortnite({"horror": ["A"]}), tmp_path, now=morning, top=1)
+    saved = _ranks_file(tmp_path, "2026-11-13")
+    assert saved["genres"]["horror"]["codes"] == ["A"]  # the run that belongs to this day leads
+    assert [run["genres"]["horror"]["codes"] for run in saved["other_runs"]] == [["OLD"]]
+
+
+def test_time_since_the_previous_run_is_recorded_and_gaps_are_noted(tmp_path):
+    api = FakeFortnite({"horror": ["A"]})
+    # A data folder from before the log existed only has last_run.json.
+    (tmp_path / "last_run.json").write_text(
+        json.dumps({"collected_at": (NOW - timedelta(hours=12)).isoformat(), "ok": True})
+    )
+    first = fr.collect(api, tmp_path, now=NOW, top=1)
+    assert first["hours_since_previous_run"] == 12.0 and not first["notes"]
+
+    second = fr.collect(api, tmp_path, now=NOW + timedelta(hours=30), top=1)
+    assert second["hours_since_last_good_run"] == 30.0
+    assert "gap: 30.0 hours" in second["notes"][0] and "complete" in second["notes"][0]
+
+    third = fr.collect(api, tmp_path, now=NOW + timedelta(days=9), top=1)
+    assert "lost for good" in third["notes"][0]
+    log = _load(tmp_path / "runs.json")
+    assert [entry.get("hours_since_previous_run") for entry in log] == [None, 12.0, 30.0, 186.0]
+
+
+def test_a_failed_run_is_logged_and_does_not_hide_the_gap(tmp_path, monkeypatch):
+    api = FakeFortnite({"horror": ["A"]})
+    fr.collect(api, tmp_path, now=datetime.now(UTC) - timedelta(hours=26), top=1)
+
+    def broken(url: str):
+        raise HTTPError(url, 503, "down", None, None)
+
+    monkeypatch.setattr(fr, "http_json", broken)
+    with pytest.raises(HTTPError):
+        fr.main(["run", "--out", str(tmp_path), "--delay", "0"])
+    last = _load(tmp_path / "last_run.json")
+    assert last["ok"] is False and "503" in last["error"]
+    log = _load(tmp_path / "runs.json")
+    assert [entry["ok"] for entry in log] == [True, False]
+
+    again = fr.collect(api, tmp_path, now=datetime.now(UTC), top=1)
+    assert again["hours_since_previous_run"] < 1 and again["hours_since_last_good_run"] == 26.0
+
+
+def test_an_island_epic_no_longer_serves_is_dated_and_cleared_when_it_returns(tmp_path):
+    api = FakeFortnite({"horror": ["A", "B"]})
+    api.broken.add("A")
+    fr.collect(api, tmp_path, now=NOW, top=2)
+    fr.collect(api, tmp_path, now=NOW + timedelta(days=1), top=2)
+    islands = _load(tmp_path / "islands.json")
+    assert islands["A"]["not_found_since"] == "2026-11-12" and "not_found_since" not in islands["B"]
+    api.broken.clear()
+    fr.collect(api, tmp_path, now=NOW + timedelta(days=2), top=2)
+    assert "not_found_since" not in _load(tmp_path / "islands.json")["A"]
+
+
+def test_restore_brings_back_runs_that_were_written_over(tmp_path):
+    history, out = tmp_path / "history", tmp_path / "out"
+    (history / "rankings").mkdir(parents=True)
+    path = history / "rankings" / "2026-11-13.json"
+
+    def git(*args: str) -> None:
+        who = ("-c", "user.name=t", "-c", "user.email=t@example.com", "-c", "commit.gpgsign=false")
+        subprocess.run(["git", "-C", str(history), *who, *args], check=True, capture_output=True)
+
+    git("init", "-q")
+    for hour, code in ((1, "LATE"), (16, "DAY")):  # the second run wrote over the first
+        run = {
+            "collected_at": f"2026-11-13T{hour:02d}:00:00+00:00",
+            "genres": {"horror": {"codes": [code], "displayName": "Horror", "total": 1}},
+        }
+        path.write_text(json.dumps(run))
+        git("add", "-A")
+        git("commit", "-q", "-m", code)
+    (out / "rankings").mkdir(parents=True)
+    (out / "rankings" / "2026-11-13.json").write_text(path.read_text())
+
+    assert fr.main(["restore", "--out", str(out), "--history", str(history)]) == 0
+    assert fr.restore_overwritten(out, history) == 0  # a second time adds nothing
+    # The run from 01:00 belongs to the evening of the 12th, a day that had no file at all.
+    assert _ranks_file(out, "2026-11-12")["genres"]["horror"]["codes"] == ["LATE"]
+    assert _ranks_file(out, "2026-11-13")["genres"]["horror"]["codes"] == ["DAY"]
