@@ -160,10 +160,14 @@ def steam_source(app_id: str | int, *, fetch: Fetch = fetch_json) -> Fetched:
     )[:MAX_SOURCE_TEXT]
     platforms = data.get("platforms") if isinstance(data.get("platforms"), dict) else {}
     descriptors = data.get("content_descriptors") or {}
+    # Steam lists no price for unreleased and invite-only games. That is not a purchase price.
+    pricing = ["Free to play"] if data.get("is_free") else []
+    if data.get("is_free") is False and data.get("price_overview"):
+        pricing = ["Requires purchase"]
     fields = {
         "store_genres": _names(data.get("genres")),
         "store_features": _names(data.get("categories")),
-        "pricing": ["Free to play"] if data.get("is_free") else ["Requires purchase"],
+        "pricing": pricing,
         "controller_support": [str(data["controller_support"])]
         if data.get("controller_support")
         else [],

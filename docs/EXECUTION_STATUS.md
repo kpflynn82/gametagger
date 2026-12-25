@@ -815,6 +815,23 @@ screen.
 Spend: none (rendering only).
 Left: a daily mobile chart refresh, if the owner wants the film to say the data is daily.
 
+### Roblox Radar trends and Steam prices corrected (December 24, 2026)
+
+* **Roblox trends:** growth compared the average of today's samples so far with a whole earlier
+  day. Runs start at uneven hours and players online swing widely over a day, so the time of day
+  passed for a trend. Growth now compares the current sample with the saved sample nearest the
+  same time 1, 7 and 28 days ago, and is empty (with a note) when none is within 3 hours.
+* **Measured by replaying 134 saved runs** (games with 5,000 or more players, judged against
+  samples within 1.5 hours of the same time a week earlier): 45% of the old "falling" flags and
+  15% of "rising" were wrong, and 28% of real risers were missed. The new flags agree with that
+  reference by design. 110 of the 134 runs get a weekly trend; the other 24 say unknown.
+* `history/` was not affected. `radar.json` corrects itself on the next run after the merge.
+* **Steam prices:** a listing with no price was described as "Requires purchase". It now makes no
+  pricing claim. Deadlock (published as paid) and probably Rocket League need a paid re-tag.
+
+Spend: none.
+Left: re-tag Deadlock and Rocket League once a budget is authorized.
+
 ### Fortnite Radar: a daily record of Discover's top islands (November 12, 2026)
 
 Branch `claude/fortnite-radar`. The owner is interviewing for Epic's Discovery role and wants a
