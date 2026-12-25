@@ -481,6 +481,7 @@ STEAM = {
             "genres": [{"id": "28", "description": "Simulation"}],
             "categories": [{"id": "38", "description": "Online Co-op"}],
             "is_free": False,
+            "price_overview": {"currency": "USD", "final": 1999},
             "controller_support": "full",
             "platforms": {"windows": True, "mac": False},
             "content_descriptors": {"notes": None},
@@ -505,6 +506,18 @@ def test_steam_source_parses_listing():
     assert source.fields["pricing"] == ["Requires purchase"]
     assert source.fields["platforms"] == ["windows"]
     assert "content_notes" not in source.fields
+
+
+def test_steam_listing_without_a_price_makes_no_pricing_claim():
+    def pricing(**changes):
+        data = {k: v for k, v in STEAM["12345"]["data"].items() if k != "price_overview"}
+        payload = {"12345": {"success": True, "data": {**data, **changes}}}
+        return steam_source("12345", fetch=lambda _: payload).text.fields.get("pricing")
+
+    # Unreleased and invite-only games: not free, no price. That is not "requires purchase".
+    assert not pricing()
+    assert not pricing(is_free=None, price_overview={"final": 1999})
+    assert pricing(is_free=True) == ["Free to play"]
 
 
 @pytest.mark.parametrize("app, payload", [("abc", STEAM), ("999", {"999": {"success": False}})])

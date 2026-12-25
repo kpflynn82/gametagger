@@ -184,3 +184,25 @@ def test_export_dashboard_chunks_and_compacts(tmp_path):
     assert top["passes"]["top"][0] == {"n": "VIP", "p": 499}
     assert top["funnel"][0]["s"] == 100.0
     assert top["rev"]["spend"][0] > 0  # the default Q2 2026 basis gives a labeled band
+
+
+def test_trends_compare_the_same_time_of_day(tmp_path):
+    history_dir = tmp_path / "history"
+    week = timedelta(days=7)
+    # A quiet morning and a busy evening a week ago; the game has not changed since.
+    for hours, players in ((0, 40_000), (9, 100_000)):
+        old = rr.collect(FakeRoblox({1: players}), now=NOW - week + timedelta(hours=hours))
+        rr.record_history(old, history_dir)
+    morning = rr.collect(FakeRoblox({1: 40_000}), now=NOW + timedelta(hours=1))
+    rr.record_history(morning, history_dir)
+    radar = rr.summarize(morning, rr.load_history(history_dir))
+    assert radar["games"][0]["growth7d"] == 0.0
+    assert not {"rising", "falling"} & set(radar["games"][0]["flags"])
+    assert radar["trend_samples"]["7d"] == (NOW - week).isoformat()
+
+    # Nothing was saved near this hour a week ago: unknown, never a made-up trend.
+    between = rr.collect(FakeRoblox({1: 40_000}), now=NOW + timedelta(hours=4, minutes=30))
+    radar = rr.summarize(between, rr.load_history(history_dir))
+    assert radar["games"][0]["growth7d"] is None and radar["trend_samples"]["7d"] is None
+    assert not {"rising", "falling"} & set(radar["games"][0]["flags"])
+    assert any("7-day" in note for note in radar["notes"])

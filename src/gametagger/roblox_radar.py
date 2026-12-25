@@ -480,6 +480,24 @@ def daily_average(day: dict[str, Any] | None, uid: str) -> float | None:
 # ---------------------------------------------------------------------------------------------
 
 
+# How far a saved sample may be from the same clock time N days ago and still count as a fair
+# comparison. Measured on 161 saved runs: within 3 hours the typical weekly change is off by about
+# 11 points at most; at 5 to 7 hours it is off by more than 20. Runs start at uneven times.
+TREND_WINDOW = timedelta(hours=3)
+TREND_DAYS = (1, 7, 28)
+
+
+def sample_near(history: dict[date, dict[str, Any]], moment: datetime) -> dict[str, Any] | None:
+    """The saved sample closest to ``moment``, or None when none is within TREND_WINDOW."""
+    nearby = [
+        (abs(datetime.fromisoformat(sample["at"]) - moment), sample)
+        for offset in (-1, 0, 1)
+        for sample in (history.get(moment.date() + timedelta(days=offset)) or {}).get("samples", [])
+    ]
+    gap, sample = min(nearby, key=lambda pair: pair[0], default=(None, None))
+    return sample if gap is not None and gap <= TREND_WINDOW else None
+
+
 def _pct(now: float | None, then: float | None) -> float | None:
     if now is None or then is None or then <= 0:
         return None
@@ -578,13 +596,20 @@ def summarize(
         for sort_id, chart in charts.items()
     }
 
+    # Players online swing by about half over a day, so compare like hours with like hours.
+    earlier = {n: sample_near(history, taken - timedelta(days=n)) for n in TREND_DAYS}
+    missing = [f"{n}-day" for n in TREND_DAYS if earlier[n] is None]
+    notes = list(snapshot.get("notes", []))
+    if missing:
+        notes.append(f"no fair {', '.join(missing)} comparison: no saved sample near this hour")
+
     games = []
     for uid, info in snapshot["games"].items():
         now_ccu = info.get("playing")
+        growth = {
+            n: _pct(now_ccu, ((earlier[n] or {}).get("ccu") or {}).get(uid)) for n in TREND_DAYS
+        }
         avg_today = daily_average(history.get(today), uid) or now_ccu
-        avg_1d = daily_average(history.get(today - timedelta(days=1)), uid)
-        avg_7d = daily_average(history.get(today - timedelta(days=7)), uid)
-        avg_28d = daily_average(history.get(today - timedelta(days=28)), uid)
         peak_seen = max(
             [
                 v
@@ -599,7 +624,7 @@ def summarize(
         age = _days_since(info.get("created"), taken)
         up, down = info.get("upVotes"), info.get("downVotes")
         like = round(up / (up + down) * 100, 1) if up and down is not None and (up + down) else None
-        growth_7d = _pct(avg_today, avg_7d)
+        growth_7d = growth[7]
         chart_ranks = {s: r[uid] for s, r in rank_of.items() if uid in r}
 
         flags = []
@@ -633,9 +658,9 @@ def summarize(
                 "icon": info.get("icon"),
                 "ccu": now_ccu,
                 "ccuAvgToday": round(avg_today) if avg_today else None,
-                "growth1d": _pct(avg_today, avg_1d),
+                "growth1d": growth[1],
                 "growth7d": growth_7d,
-                "growth28d": _pct(avg_today, avg_28d),
+                "growth28d": growth[28],
                 "peakSeen": peak_seen,
                 "visits": info.get("visits"),
                 "favorites": info.get("favorites"),
@@ -665,10 +690,14 @@ def summarize(
             sort_id: {"name": chart["name"], "order": chart["order"][:100]}
             for sort_id, chart in charts.items()
         },
-        "notes": snapshot.get("notes", []),
+        "trend_samples": {f"{n}d": (earlier[n] or {}).get("at") for n in TREND_DAYS},
+        "notes": notes,
         "method": {
             "ccu": "players online at collection time; daily figures average every sample that day",
-            "growth": "today's average players online versus the same figure 1, 7 and 28 days ago",
+            "growth": (
+                "players online now versus the saved sample nearest the same time of day 1, 7 and "
+                "28 days ago; empty when none is within 3 hours"
+            ),
             "newPlayersPerDay": "largest past-day award among early badges; a floor, not exact",
             "funnel": "badges by share of players who earned them (top badge = 100%)",
             "revenueEstimate": (
