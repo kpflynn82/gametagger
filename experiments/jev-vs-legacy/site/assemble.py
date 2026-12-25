@@ -30,7 +30,7 @@ EXP = HERE.parent
 DASHBOARD_DESCRIPTION = (
     "What is inside today's top-grossing and rising Google Play games, with Steam's most-played "
     "for comparison: what is rising, genres, the most common tags, chart movers, and every game's "
-    "tags with their evidence."
+    "tags."
 )
 DESCRIPTION = (
     "Today's top 100 Steam and Google Play games tagged two ways on identical evidence: the "

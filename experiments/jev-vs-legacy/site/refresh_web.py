@@ -18,7 +18,12 @@ from assemble import DASHBOARD_DESCRIPTION, standalone
 
 HERE = Path(__file__).resolve().parent
 WEB = HERE.parents[2] / "web"
-REQUEST_URL = "https://claude.ai/artifact/3MLmYUfDTkFgC9RFfkNiPU"
+SITE = "https://gametagger.vercel.app"
+# The requests board on claude.ai opens only for its owner, so the public page uses GitHub.
+REQUEST_URL = (
+    "https://github.com/kpflynn82/gametagger/issues/new?title=Game%20request%3A%20"
+    "&amp;body=Game%20and%20store%20link%3A%20"
+)
 
 
 def main() -> None:
@@ -28,7 +33,7 @@ def main() -> None:
     home = home.replace("/*DATA*/", data).replace("/*REQUEST_URL*/", REQUEST_URL)
     home = home.replace("/*BENCH_URL*/", "/benchmark")
     title = "GameTagger: what's inside today's top mobile games"
-    page = standalone(home, title, DASHBOARD_DESCRIPTION, "social-card.png")
+    page = standalone(home, title, DASHBOARD_DESCRIPTION, f"{SITE}/social-card.png")
     if "--check" in sys.argv:
         same = page == published
         print("web/index.html matches the template" if same else "web/index.html differs")

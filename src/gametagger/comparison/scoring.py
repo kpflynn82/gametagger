@@ -200,6 +200,10 @@ def score(
             "label": ARM_LABELS.get(arm, arm),
             "games": len(records),
             "completed": len(ok),
+            # Answered, but the old site's parser could not unpack any tag. Scored as finding none.
+            "unreadable_answers": sum(
+                1 for r in records if r.get("status") == "valid" and not r.get("tags")
+            ),
             "retried_after_provider_errors": sum(1 for r in records if r.get("attempt", 1) > 1),
             "provider_errors_in_final_results": sum(
                 1 for r in records for c in r.get("requests") or [] if c.get("status") == "error"

@@ -196,6 +196,21 @@ def key_line(scores: dict) -> str:
     )
 
 
+def unreadable_line(scores: dict) -> str:
+    """Say so when answers the old parser could not read were scored as finding nothing."""
+    parts = [
+        f"{n} of {SHORT[arm]}'s {data.get('completed')} answers"
+        for arm, data in scores["arms"].items()
+        if (n := data.get("unreadable_answers"))
+    ]
+    if not parts:
+        return ""
+    return (
+        f"The original site's code could not read {' and '.join(parts)}; "
+        "those games count as finding no tags."
+    )
+
+
 def headline(scores: dict) -> dict[str, str]:
     """Guarded, number-driven sentences for the lead and the social post."""
     arms = scores["arms"]
@@ -255,6 +270,8 @@ def render_report(scores: dict, *, illustrative: bool = False) -> str:
     )
     for sentence in headline(scores).values():
         parts.append(f"<p>{esc(sentence)}</p>")
+    if note := unreadable_line(scores):
+        parts.append(f"<p>{esc(note)}</p>")
 
     # ---- stat tiles
     def tile(label: str, getter, fmt) -> str:
@@ -562,6 +579,8 @@ def render_social_card(scores: dict, *, illustrative: bool = False) -> str:
         f"Steam players' top-20 tags found, {s.get('games_with_steam_answer_key', 0)} games on "
         "Steam, draft crosswalk. Costs from list prices."
     )
+    if note := unreadable_line(scores):
+        footer = f"{note} {footer}"
     mark = '<div class="wm">Illustrative / UI test data</div>' if illustrative else ""
     head = "<!doctype html><html><head><meta charset=utf-8><title>Jev Benchmark Card</title>"
     return f"""{head}<style>
@@ -596,6 +615,8 @@ def social_post(scores: dict) -> str:
     ]
     for sentence in headline(scores).values():
         parts.append(sentence)
+    if note := unreadable_line(scores):
+        parts.append(note)
     rec = _get(rich, "tags_per_game", "positive_in_genome_vocabulary", "median")
     if rec is not None:
         parts.append(

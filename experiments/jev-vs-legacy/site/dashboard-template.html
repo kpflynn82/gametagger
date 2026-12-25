@@ -1,5 +1,4 @@
 <title>GameTagger · What's inside today's top mobile games</title>
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"%3E%3Crect width="64" height="64" rx="14" fill="%23d3281f"/%3E%3Cpath d="M30 9h22a3 3 0 0 1 3 3v22L33 56a3.4 3.4 0 0 1-4.8 0L8 35.8a3.4 3.4 0 0 1 0-4.8Z" fill="%23fff"/%3E%3Ccircle cx="44" cy="20" r="5.4" fill="%23d3281f"/%3E%3C/svg%3E">
 <meta name="theme-color" content="#d3281f">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -285,8 +284,8 @@ section{scroll-margin-top:84px}
     <div class="kicker"><span class="dot"></span><span id="snap">Snapshot</span></div>
     <h1>What's inside today's top <mark>mobile</mark> games</h1>
     <p class="dek" id="dek"></p>
-    <div class="ctas"><a class="btn primary" href="/dashboard#rising" id="cta-rise">See what's rising →</a><a class="btn" href="/games">Browse every game</a><a class="btn" href="/how-it-works#trailer">▶ Watch the 82-second film</a></div>
-    <p class="trust" id="trust">Google Play top grossing and rising games, plus Steam for comparison · 189 gameplay tags · 100 genres · every tag traced to its evidence · decisions by Jev from TypeSafe</p>
+    <div class="ctas"><a class="btn primary" href="/dashboard#rising" id="cta-rise">See what's rising →</a><a class="btn" href="/games">Browse every game</a><a class="btn" href="/how-it-works#trailer">▶ Watch the 95-second film</a></div>
+    <p class="trust" id="trust">Google Play top grossing and rising games, plus Steam for comparison · 189 gameplay tags · 100 genres · decided from gathered evidence · decisions by Jev from TypeSafe</p>
   </div>
   <aside class="example" id="example" aria-label="An example game profile"></aside>
 </div>
@@ -392,7 +391,7 @@ section{scroll-margin-top:84px}
     <div class="panel"><h3 id="climb-h">Climbing</h3><div class="tablewrap"><table id="climb"></table></div></div>
     <div class="panel"><h3 id="slip-h">Slipping</h3><div class="tablewrap"><table id="slip"></table></div></div>
   </div>
-  <p class="empty" style="margin-top:16px" id="m-empty"><b>Tag trends start with the next snapshot.</b> This page is one snapshot (charts from September 23 and 24, 2026). Once the charts are re-tagged each week, this section will show which tags are gaining or losing ground in the top 100, not just which games moved.</p>
+  <p class="empty" style="margin-top:16px" id="m-empty"><b>Tag trends start with the next snapshot.</b> This page is one snapshot. Once the charts are re-tagged regularly, this section will show which tags are gaining or losing ground, not just which games moved.</p>
 </section>
 
 <section id="hits" aria-labelledby="p-h" data-view="dashboard">
@@ -493,9 +492,15 @@ section{scroll-margin-top:84px}
 
 <section id="library" aria-labelledby="l-h" data-view="games">
   <div class="eyebrow">Games</div>
-  <h2 id="l-h">Browse all 100 games</h2>
+  <h2 id="l-h">Browse all games</h2>
   <p class="lede">Open any game to see its genre call and every tag Jev decided, grouped by category. Each tag links to its definition.</p>
   <div id="gview" hidden></div>
+  <div class="seg" id="lib-seg" role="group" aria-label="Which games" style="margin-bottom:12px">
+    <button type="button" data-l="all" aria-pressed="true">All <span class="n" data-n="all"></span></button>
+    <button type="button" data-l="mobile" aria-pressed="false"><span class="swatch" style="background:var(--mob)"></span>Top grossing <span class="n" data-n="mobile"></span></button>
+    <button type="button" data-l="rising" aria-pressed="false"><span class="swatch" style="background:var(--rise)"></span><span data-label="rising">Rising</span> <span class="n" data-n="rising"></span></button>
+    <button type="button" data-l="steam" aria-pressed="false"><span class="swatch" style="background:var(--pc)"></span>PC · Steam <span class="n" data-n="steam"></span></button>
+  </div>
   <div class="tools"><input id="g-search" type="search" placeholder="Search by title, genre or tag, e.g. merge, shooter, gacha" autocomplete="off"><span class="count" id="g-count"></span></div>
   <div class="lib-grid" id="lib"></div>
   <button type="button" class="chip" id="lib-more" style="margin-top:12px" hidden></button>
@@ -540,7 +545,7 @@ section{scroll-margin-top:84px}
 <nav class="pager" id="pager" aria-label="Previous and next page"></nav>
 
 <section id="request" aria-labelledby="r-h">
-  <div class="cta"><div><h2 id="r-h" style="margin:0 0 4px">Want a game tagged?</h2><p style="margin:0;color:var(--ink-2)">Request any game. Requests are reviewed, then tagged in batches.</p></div>
+  <div class="cta"><div><h2 id="r-h" style="margin:0 0 4px">Want a game tagged?</h2><p style="margin:0;color:var(--ink-2)">Request any game on GitHub (you need a free account). Requests are reviewed, then tagged in batches.</p></div>
   <a href="/*REQUEST_URL*/" target="_blank" rel="noopener">Request a game</a></div>
 </section>
 
@@ -573,7 +578,11 @@ if (FREE) {
 }
 const STORE = (l) => l === "steam" ? "Steam" : "Google Play";
 document.querySelectorAll("[data-n]").forEach((el) => { el.textContent = COUNT[el.dataset.n] || ""; });
-if (!COUNT.rising) { const b = document.querySelector('[data-l="rising"]'); if (b) b.hidden = true; }
+if (!COUNT.rising) document.querySelectorAll('[data-l="rising"]').forEach((b) => { b.hidden = true; });
+$("l-h").textContent = `Browse all ${COUNT.all} games`;
+// No genre answer at all means the genre check did not finish. That is different from Jev
+// answering that the evidence was too thin.
+const genreFailed = (g) => !g.genre_id && !(g.detail?.genres || []).length;
 const state = (g, t) => { const x = g.detail?.jev?.[t]; if (!x) return "unk"; return x[0] === "strong" || x[0] === "likely" ? "yes" : x[0] === "absent" ? "no" : "conf"; };
 const has = (g, t) => state(g, t) === "yes";
 const inList = (l) => GAMES.filter((g) => l === "all" || g.list === l);
@@ -599,8 +608,8 @@ const decided = GAMES.reduce((a, g) => a + Object.keys(g.detail?.jev || {}).leng
 const unknown = GAMES.length * G.tags.length - decided;
 const fmtDate = (d) => d ? new Date(d + "T12:00:00Z").toLocaleDateString("en-US", {month: "long", day: "numeric", year: "numeric"}) : "";
 $("dek").textContent = M.chart_date
-  ? `Google Play's ${COUNT.mobile} top-grossing games in the US (chart of ${fmtDate(M.chart_date)})${COUNT.rising ? `, plus ${COUNT.rising} games ${FREE ? `from its top free chart on ${fmtDate(M.rising_chart_date)}` : "rising fastest on its new-games chart"}` : ""}, with Steam's ${COUNT.steam} most-played games for comparison. Every game was tagged the same way, and every tag can be traced to the evidence behind it.`
-  : `Steam's 50 most-played games and Google Play's 50 top-grossing games in the US, from the charts of September 23 and 24, 2026. Every game was tagged the same way, and every tag can be traced to the evidence behind it.`;
+  ? `Google Play's ${COUNT.mobile} top-grossing games in the US (chart of ${fmtDate(M.chart_date)})${COUNT.rising ? `, plus ${COUNT.rising} games ${FREE ? `from its top free chart on ${fmtDate(M.rising_chart_date)}` : "rising fastest on its new-games chart"}` : ""}, with Steam's ${COUNT.steam} most-played games for comparison. Every game was tagged the same way, from evidence gathered for that game. Steam games usually had more of it.`
+  : `Steam's 50 most-played games and Google Play's 50 top-grossing games in the US, from the charts of September 23 and 24, 2026. Every game was tagged the same way, from evidence gathered for that game.`;
 $("kpis").innerHTML = [
   [COUNT.mobile + COUNT.rising, "mobile games tagged"],
   [COUNT.steam, "Steam games for comparison"],
@@ -622,9 +631,9 @@ function renderGenres() {
     bar(s, r.id === null ? "var(--absent)" : COL[l], `${n} · ${pct(s)}`, `${esc(r.name)}: ${n} of ${of} ${SHORT[l].toLowerCase()} games`, .5)).join("")}</div></div>`).join("");
   const top = (l) => { const gs = inList(l); const c = {}; gs.forEach((g) => { if (g.family) c[g.family] = (c[g.family] || 0) + 1; }); const [f, n] = Object.entries(c).sort((a, b) => b[1] - a[1])[0]; return [G.families[f], n]; };
   const [pf, pn] = top("steam"), [mf, mn] = top("mobile");
-  const none = GAMES.filter((g) => !g.family).length;
+  const failed = GAMES.filter(genreFailed).length, none = GAMES.filter((g) => !g.family).length - failed;
   const rf = COUNT.rising ? top("rising") : null;
-  $("g-lede").textContent = `${mf} leads Google Play's top grossing (${mn} of ${COUNT.mobile} games)${rf ? `; ${rf[0]} leads the ${SHORT.rising.toLowerCase()} games (${rf[1]} of ${COUNT.rising})` : ""}. On PC, ${pf} leads (${pn} of ${COUNT.steam}). For ${none} games Jev did not settle on a primary genre; it says so instead of forcing one.`;
+  $("g-lede").textContent = `${mf} leads Google Play's top grossing (${mn} of ${COUNT.mobile} games)${rf ? `; ${rf[0]} leads the ${SHORT.rising.toLowerCase()} games (${rf[1]} of ${COUNT.rising})` : ""}. On PC, ${pf} leads (${pn} of ${COUNT.steam}). For ${none} games Jev did not settle on a primary genre; it says so instead of forcing one.${failed ? ` For ${failed} more the genre check did not finish.` : ""}`;
 }
 
 // ---- top tags
@@ -775,12 +784,12 @@ renderAll(); renderGaps(); renderRising();
 
 // ---- compact comparison with the old one-prompt method
 const O = F["legacy-deep"] || {};
-$("cmp-lede").textContent = `We ran the original one-call tagger (Claude Opus 4.8) on exactly the same evidence and checked both against the tags Steam players vote on. On tags both methods can name they are level (${pct(R.recall_shared)} vs ${pct(O.recall_shared)}); Jev's gain is coverage and fewer wrong answers. Jev's cost here is from a ${DATA.cheap.games}-game test with Claude Haiku describing images in half-price batches; the full 100-game run used Claude Sonnet 5 at ${(100 * R.cost).toFixed(1)}¢ a game.`;
+$("cmp-lede").textContent = `We ran the original one-call tagger (Claude Opus 4.8) on exactly the same evidence and checked both against the tags Steam players vote on. On tags both methods can name they are level (${pct(R.recall_shared)} vs ${pct(O.recall_shared)}); Jev's gain is coverage and fewer wrong answers. Jev costs more: ${(100 * R.cost).toFixed(1)}¢ a game in this 100-game run, with Claude Sonnet 5 describing images. A ${DATA.cheap.games}-game test with Claude Haiku in half-price batches brought that down to ${(100 * DATA.cheap.cost).toFixed(1)}¢.`;
 $("cmp").innerHTML = [
   ["Tags per game", R.tags, O.tags, (v) => Math.round(v)],
   ["Steam player tags found", R.recall_all, O.recall_all, pct],
   ["Said no to a tag players gave", R.said_absent, O.said_absent, pct],
-  ["Cost per game", DATA.cheap.cost, O.cost, (v) => v == null ? "–" : (100 * v).toFixed(1) + "¢"],
+  ["Cost per game", R.cost, O.cost, (v) => v == null ? "–" : (100 * v).toFixed(1) + "¢"],
 ].map(([k, a, b, f]) => `<div><div class="k">${k}</div><div class="v">${f(a)}</div><div class="o">one prompt: ${f(b)}</div></div>`).join("");
 
 // ---- library and dictionary
@@ -833,18 +842,19 @@ $("d-search").addEventListener("input", (e) => { dQuery = e.target.value; render
 const pctp = (p) => p == null ? "" : ` <small>${Math.round(p * 100)}%</small>`;
 const tagLink = (id, tier, p) => TAGS[id] ? `<a class="tag ${tier}" href="#tag-${esc(id)}" title="${esc(TAGS[id].definition)}">${esc(TAGS[id].label)}${tier === "absent" ? "" : pctp(p)}</a>` : "";
 const genreLink = (id, p) => GENRES[id] ? `<a class="gchip" href="#genre-${esc(id)}" title="${esc(GENRES[id].definition)}">${esc(GENRES[id].name)}${pctp(p)}</a>` : `<span class="pill">${esc(id === "insufficient_evidence" ? "Not enough evidence" : id)}${pctp(p)}</span>`;
-let libQ = "", current = null, libAll = false;
+let libQ = "", current = null, libAll = false, LIB = "all";
 const searchable = (g) => [g.title, ...(g.detail?.developers || []), GENRES[g.genre_id]?.name || "", ...Object.entries(g.detail?.jev || {}).filter(([, [t]]) => t === "strong" || t === "likely").map(([x]) => TAGS[x]?.label || "")].join(" ").toLowerCase();
 function renderLibrary() {
   const q = libQ.trim().toLowerCase();
-  const rows = inList(LIST).filter((g) => !q || searchable(g).includes(q)).sort((a, b) => a.list.localeCompare(b.list) || a.rank - b.rank);
-  $("g-count").textContent = `${rows.length} game${rows.length === 1 ? "" : "s"} in ${LISTNAME[LIST]}`;
+  const rows = inList(LIB).filter((g) => !q || searchable(g).includes(q)).sort((a, b) => a.list.localeCompare(b.list) || a.rank - b.rank);
+  const pool = inList(LIB).length;
+  $("g-count").textContent = q ? `${rows.length} of ${pool} games match` : `${pool} games`;
   const shown = libAll || q ? rows : rows.slice(0, 24);
   $("lib-more").hidden = shown.length === rows.length;
   $("lib-more").textContent = `Show all ${rows.length} games`;
   $("lib").innerHTML = shown.map((g) => {
     const n = Object.values(g.detail?.jev || {}).filter(([t]) => t === "strong" || t === "likely").length;
-    return `<button class="gcard" type="button" data-id="${esc(g.id)}" aria-current="${current === g.id}"><span class="gt">${esc(g.title)}</span><span class="gm"><span class="pill">${g.list === "steam" ? "Steam" : g.list === "rising" ? (FREE ? "Free" : "Rising") : "Play"} #${g.rank}</span>${esc(GENRES[g.genre_id]?.name || "Genre not decided")}</span><span class="gm">${n} tags present</span></button>`;
+    return `<button class="gcard" type="button" data-id="${esc(g.id)}" aria-current="${current === g.id}"><span class="gt">${esc(g.title)}</span><span class="gm"><span class="pill">${g.list === "steam" ? "Steam" : g.list === "rising" ? (FREE ? "Free" : "Rising") : "Play"} #${g.rank}</span>${esc(GENRES[g.genre_id]?.name || (genreFailed(g) ? "Genre check did not finish" : "Genre not decided"))}</span><span class="gm">${n} tags present</span></button>`;
   }).join("") || `<p class="count">No game matches “${esc(libQ)}”.</p>`;
   $("lib").querySelectorAll(".gcard").forEach((b) => b.onclick = () => { location.hash = "game-" + b.dataset.id; });
 }
@@ -857,8 +867,8 @@ function showGame(id) {
   const unk = G.tags.length - rows.length;
   box.innerHTML = `<button class="close" id="g-close" type="button">Close</button>
     <div><div class="eyebrow">${g.list === "steam" ? "Steam most-played" : g.list === "rising" ? (FREE ? "Google Play top free" : "Google Play top new free") : "Google Play top-grossing"} #${g.rank}${g.tagged ? ` · tagged ${fmtDate(g.tagged)}` : ""}${g.peak ? ` · ${g.peak.toLocaleString()} peak players` : ""}</div><h3 class="gname">${esc(g.title)}</h3>
-    <div class="gsub">${d.developers?.length ? `<span>${esc(d.developers.join(", "))}</span>` : ""}<span>${rows.filter((r) => r[1] === "strong" || r[1] === "likely").length} present · ${rows.filter((r) => r[1] === "absent").length} absent · ${unk} not enough evidence</span></div></div>
-    <div class="gblock"><b>Genre</b><div class="tags">${(d.genres || []).map(([x, p]) => genreLink(x, p)).join("") || '<span class="count">No genre decided</span>'}</div></div>
+    <div class="gsub">${d.developers?.length ? `<span>${esc(d.developers.join(", "))}</span>` : ""}<span>${rows.filter((r) => r[1] === "strong" || r[1] === "likely").length} present · ${rows.filter((r) => r[1] === "absent").length} absent · ${rows.some((r) => r[1] === "conflicting") ? `${rows.filter((r) => r[1] === "conflicting").length} conflicting · ` : ""}${unk} not enough evidence</span></div></div>
+    <div class="gblock"><b>Genre</b><div class="tags">${(d.genres || []).map(([x, p]) => genreLink(x, p)).join("") || '<span class="count">The genre check did not finish for this game.</span>'}</div></div>
     <div class="gblock"><b>Tags by category</b><div class="glegend"><span class="tag strong">Present</span><span class="tag likely">Likely</span><span class="tag conflicting">Conflicting</span><span class="tag absent">Absent</span><span>Percent: Jev's probability the tag is present. Tags not listed had too little evidence to decide.</span></div>
     ${byCat.map(([c, xs]) => `<div class="gcat"><span>${esc(catLabel[c])}</span><div class="tags">${xs.map(([t, tier, p]) => tagLink(t, tier, p)).join("")}</div></div>`).join("")}</div>
     ${d.steam?.length ? `<div class="gblock"><b>Steam players' top ${d.steam.length} tags</b><p style="font-size:14px;color:var(--ink-2);margin:0">${esc(d.steam.join(" · "))}</p></div>` : ""}`;
@@ -881,11 +891,13 @@ function route() {
   if (h.startsWith("game-")) showGame(h.slice(5));
   else if (h.startsWith("tag-")) openDefinition("tags", h.slice(4));
   else if (h.startsWith("genre-")) openDefinition("genres", h.slice(6));
+  else if (current) showGame(null);
 }
 $("g-search").addEventListener("input", (e) => { libQ = e.target.value; renderLibrary(); });
 $("lib-more").onclick = () => { libAll = true; renderLibrary(); };
-const _renderAll = renderAll;
-renderAll = () => { _renderAll(); renderLibrary(); };
+$("lib-seg").querySelectorAll("button").forEach((b) => b.onclick = () => {
+  LIB = b.dataset.l; libAll = false; $("lib-seg").querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); renderLibrary();
+});
 window.addEventListener("hashchange", route);
 renderLibrary(); dictChips(); renderDict(); route();
 // ---- home: four small dashboards (fixed lists, independent of the dashboard's list switch)
@@ -895,10 +907,10 @@ function renderGlance() {
   // 1. primary genres of the top grossers
   const gc = {}; top.forEach((g) => { if (g.genre_id) gc[g.genre_id] = (gc[g.genre_id] || 0) + 1; });
   const genres = Object.entries(gc).sort((a, b) => b[1] - a[1]).slice(0, 6);
-  const undecided = top.filter((g) => !g.genre_id).length;
+  const unfinished = top.filter(genreFailed).length, undecided = top.filter((g) => !g.genre_id).length - unfinished;
   $("gl1-sub").textContent = `Google Play's ${top.length} top-grossing games by Jev's primary genre`;
   $("gl-genres").innerHTML = genres.map(([id, n]) => `<div class="r"><div class="name"><a href="#genre-${esc(id)}">${esc(GENRES[id]?.name || id)}</a></div><div class="tr">${bar(n / top.length, "var(--mob)", `${n} · ${pct(n / top.length)}`, `${GENRES[id]?.name || id}: ${n} of ${top.length} top-grossing games`, genres[0][1] / top.length)}</div></div>`).join("");
-  $("gl1-note").textContent = undecided ? `${undecided} games had too little evidence for a primary genre; Jev says so instead of guessing.` : "";
+  $("gl1-note").textContent = undecided ? `${undecided} games had too little evidence for a primary genre; Jev says so instead of guessing.${unfinished ? ` For ${unfinished} more the genre check did not finish.` : ""}` : "";
   // 2. downloads (or rising) versus earnings
   const p2 = $("gl-free").closest(".panel");
   if (free.length) {
@@ -939,7 +951,7 @@ renderGlance();
     return `<div class="ex-top"><span class="ex-lab">Example profile</span><div class="seg" role="group" aria-label="Example game">
         <button type="button" data-ex="mobile" aria-pressed="${which === "mobile"}">Google Play #1</button>${pick.rising ? `<button type="button" data-ex="rising" aria-pressed="${which === "rising"}">${FREE ? "Top free" : "Rising"} #1</button>` : ""}<button type="button" data-ex="steam" aria-pressed="${which === "steam"}">Steam #1</button></div></div>
       <h2 class="ex-name">${esc(g.title)}</h2>
-      <div class="ex-genre">${genre ? `<b>${esc(GENRES[genre[0]]?.name || genre[0])}</b> · ${Math.round(100 * genre[1])}% sure` : "Genre not decided: evidence too thin"}</div>
+      <div class="ex-genre">${genre ? `<b>${esc(GENRES[genre[0]]?.name || genre[0])}</b> · ${Math.round(100 * genre[1])}% sure` : genreFailed(g) ? "The genre check did not finish" : "Genre not decided: evidence too thin"}</div>
       <div class="tags">${yes.slice(0, 9).map(([t, [tier, p]]) => tagLink(t, tier, p)).join("")}</div>
       <div class="ex-counts"><div><b>${yes.length}</b><span>present</span></div><div><b>${no}</b><span>absent</span></div><div><b>${G.tags.length - jev.length}</b><span>not enough evidence</span></div></div>
       <a class="ex-open" href="#game-${esc(g.id)}">Open the full profile →</a>`;

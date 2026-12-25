@@ -690,6 +690,15 @@ def test_scoring_review_and_report_from_a_fake_run(fake_run):
     assert "Illustrative / UI test data" in card and "2026-09-23" in card
     assert "Steam players' top tags" in social_post(scores)
 
+    # Answers the old parser could not read score as "found nothing", so every output says so.
+    assert scores["arms"]["legacy-standard"]["unreadable_answers"] == 0
+    assert "could not read" not in card + page + social_post(scores)
+    results["legacy-standard"]["steam-1"]["tags"] = {}
+    rescored = score(cohort, key, results, CROSSWALKS, NAMES)
+    assert rescored["arms"]["legacy-standard"]["unreadable_answers"] == 1
+    for text in (render_social_card(rescored), render_report(rescored), social_post(rescored)):
+        assert "could not read 1 of" in text
+
 
 def test_interleaved_order_alternates_lists():
     cohort = {
