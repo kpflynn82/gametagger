@@ -24,7 +24,8 @@ concurrency:
 jobs:
   collect:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    # 1,500 islands took 22 to 28 minutes; MAX_TRACKED (3,000) needs about twice that.
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4
         with:

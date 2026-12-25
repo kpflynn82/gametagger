@@ -62,7 +62,9 @@ RETENTION_FIELDS = ("d1", "d7")
 DEFAULT_TOP = 50  # islands per genre that get daily numbers
 RANKS_KEPT = 100  # rank order saved per genre (one request each, so depth is free)
 KEEP_TRACKING_DAYS = 14  # keep collecting an island this long after it leaves the top
-MAX_TRACKED = 1500
+# A safety stop, not a target: about 1,900 islands qualified in December 2026, 2,470 at the peak.
+# A run takes about a second per island, so raise the workflow's timeout-minutes together with it.
+MAX_TRACKED = 3000
 HISTORY_DAYS = 7  # the longest window the API serves
 FAILURE_LIMIT = 25  # consecutive failed islands before the run stops asking
 
@@ -230,7 +232,7 @@ def choose_tracked(
     today: date,
     top: int,
 ) -> list[str]:
-    """Today's top islands per genre, then recently ranked ones, best rank first."""
+    """Every qualifying island: today's top per genre, then recently ranked ones."""
     current: dict[str, int] = {}
     for genre in rankings.values():
         for position, code in enumerate(genre["codes"][:top], start=1):
@@ -243,7 +245,7 @@ def choose_tracked(
         if code not in current and (island.get("last_in_top") or "") >= cutoff
     ]
     recent.sort(key=lambda code: (islands[code].get("best_rank") or 10**6, code))
-    return (chosen + recent)[:MAX_TRACKED]
+    return chosen + recent
 
 
 def collect(
@@ -283,7 +285,12 @@ def collect(
             if position <= top:
                 island["last_in_top"] = today.isoformat()
 
-    tracked = choose_tracked(rankings, islands, today, top)
+    qualifying = choose_tracked(rankings, islands, today, top)
+    tracked = qualifying[:MAX_TRACKED]
+    dropped = len(qualifying) - len(tracked)
+    if dropped:
+        # Epic serves about a week of history, so a skipped island loses days for good.
+        notes.append(f"{dropped} qualifying island(s) skipped: the limit is {MAX_TRACKED}")
     collected = failed = streak = 0
     # Ask for the full seven-day window. If the API refuses that form before it has ever
     # worked, use the plain call (its default window) for the rest of the run.
@@ -334,6 +341,7 @@ def collect(
         "genres": len(rankings),
         "islands_ranked": sum(len(genre["codes"]) for genre in rankings.values()),
         "islands_tracked": len(tracked),
+        "islands_dropped": dropped,
         "islands_collected": collected,
         "islands_failed": failed,
         "metrics_request": {None: "none made", True: "seven-day window", False: "default"}[window],

@@ -869,3 +869,18 @@ links to, so he can hand the URL out.
 
 Spend: none.
 Left: nothing required. The streamer walkthrough is linked from its own site, not embedded.
+
+### Fortnite Radar: islands were being skipped (December 24, 2026)
+
+An audit of `main` found that `MAX_TRACKED = 1500` cut the list of islands to follow without
+saying so. Islands that leave a genre's top 50 are meant to stay tracked for 14 days.
+
+* **Measured on the saved data:** in the run of 2026-12-25 01:21 UTC, 1,904 islands qualified,
+  1,500 were kept and 404 were skipped. The limit first applied on November 24, 2026. About 7,400
+  island-days are lost for good, because Epic serves about seven days of history.
+* **Fixed:** the limit is 3,000 (the peak so far was 2,470), the workflow may run for 75 minutes
+  instead of 45, and `last_run.json` now reports `islands_dropped` with a note when it is not zero.
+* **Watch:** 1,500 islands took 22 to 28 minutes. If runs approach 75 minutes, lower the 0.4 s
+  delay or split the run rather than lowering the limit.
+
+Spend: none.
