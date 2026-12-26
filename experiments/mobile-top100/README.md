@@ -1,7 +1,6 @@
 # Mobile-first site data (October 8–9, 2026)
 
-The owner wanted the site to be mobile-first for interviews with mobile studios: more mobile
-games and a view of what is new.
+The owner wanted the site to be mobile-first: more mobile games and a view of what is new.
 
 * `cohort.json` (October 9): Google Play's US top 150 grossing games plus 68 top-free games.
   * Top grossing (segment `grossing`): read in the Play Store app on an Android emulator

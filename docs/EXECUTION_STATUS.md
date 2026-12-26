@@ -547,8 +547,8 @@ to 2 YouTube gameplay videos each, 12 bursts with the scene-change sampler
 
 ### Hoard & Hatch on the site (October 8, 2026)
 
-The owner asked to host the dice-board prototype on gametagger.vercel.app, because interviewers
-were curious how it was built so fast. Branch `claude/host-hoard-hatch`. No paid calls.
+The owner asked to host the dice-board prototype on gametagger.vercel.app, with an account of how
+it was built. Branch `claude/host-hoard-hatch`. No paid calls.
 
 * `web/hoard-and-hatch.html` is the single-file game from `kpflynn82/dragongo` (main at
   `8687146`, PR #4), served at `/hoard-and-hatch` through the existing `cleanUrls`. One code
@@ -568,9 +568,9 @@ day" claim should be dated (first dragongo commit October 7, 22:02 UTC; current 
 
 ### Mobile-first site and 83 more mobile games (October 8, 2026)
 
-The owner: most interviews are with mobile studios, so tag more mobile games and make the site
-more mobile-focused. Choices made with the owner: today's top 100 grossing plus about 30 rising
-games, Jev capped at $1.00, mobile first with Steam kept. Branch `claude/mobile-focus`.
+The owner asked to tag more mobile games and make the site more mobile-focused. Choices made with
+the owner: today's top 100 grossing plus about 30 rising games, Jev capped at $1.00, mobile first
+with Steam kept. Branch `claude/mobile-focus`.
 
 * **Chart.** `gametagger-compare mobile-cohort` (new) reads AppBrain's Google Play top-grossing
   chart (with a second page if offered) and a rising list (top new free, else top free), and
@@ -834,9 +834,8 @@ Left: re-tag Deadlock and Rocket League once a budget is authorized.
 
 ### Fortnite Radar: a daily record of Discover's top islands (November 12, 2026)
 
-Branch `claude/fortnite-radar`. The owner is interviewing for Epic's Discovery role and wants a
-demo of GameTagger tagging the islands on Fortnite Discover. This is step 1: save the numbers,
-because Epic's public Fortnite Data API serves about seven days of history and nothing older can
+Branch `claude/fortnite-radar`. The goal is a demo of GameTagger tagging the islands on Fortnite
+Discover. This is step 1: save the numbers, because Epic's public Fortnite Data API serves about seven days of history and nothing older can
 be fetched later.
 
 * **Collector** (`src/gametagger/fortnite_radar.py`, stdlib only, 7 offline tests). Reads
@@ -920,8 +919,7 @@ From the same audit. Edited in `dashboard-template.html`, then rebuilt with `ref
   read and count as finding nothing (`unreadable_answers` in `results/summary.json`, counted from
   `per-game.jsonl`).
 * **Wording:** the film is 95 seconds, the site no longer says every tag is traced to evidence it
-  does not show, Roblox data arrives about twice a day, and `/discovery` no longer says the owner
-  is looking for a role.
+  does not show, and Roblox data arrives about twice a day. One line on `/discovery` was removed.
 * **Checked:** Chromium at 1280 and 390 px on all pages; no page errors.
 
 Spend: none.
@@ -967,3 +965,11 @@ Branch `claude/agent-setup`. No application code changed.
 
 Spend: none.
 Left: the first session on `main` should confirm with `/hooks` that the guard is loaded.
+
+### Shorter wording in the docs (December 25, 2026)
+
+Branch `claude/docs-wording`. Five sentences in this log and in `experiments/mobile-top100/README.md`
+now say only what was built. No code, data or page changed, so no tests were run.
+
+Spend: none.
+Left: nothing.
