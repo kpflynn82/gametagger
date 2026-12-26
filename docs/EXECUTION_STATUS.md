@@ -568,8 +568,9 @@ day" claim should be dated (first dragongo commit October 7, 22:02 UTC; current 
 
 ### Mobile-first site and 83 more mobile games (October 8, 2026)
 
-The owner asked to tag more mobile games and make the site more mobile-focused. Choices made with the owner: today's top 100 grossing plus about 30 rising
-games, Jev capped at $1.00, mobile first with Steam kept. Branch `claude/mobile-focus`.
+The owner asked to tag more mobile games and make the site more mobile-focused. Choices made with
+the owner: today's top 100 grossing plus about 30 rising games, Jev capped at $1.00, mobile first
+with Steam kept. Branch `claude/mobile-focus`.
 
 * **Chart.** `gametagger-compare mobile-cohort` (new) reads AppBrain's Google Play top-grossing
   chart (with a second page if offered) and a rising list (top new free, else top free), and
@@ -834,8 +835,7 @@ Left: re-tag Deadlock and Rocket League once a budget is authorized.
 ### Fortnite Radar: a daily record of Discover's top islands (November 12, 2026)
 
 Branch `claude/fortnite-radar`. The goal is a demo of GameTagger tagging the islands on Fortnite
-Discover. This is step 1: save the numbers,
-because Epic's public Fortnite Data API serves about seven days of history and nothing older can
+Discover. This is step 1: save the numbers, because Epic's public Fortnite Data API serves about seven days of history and nothing older can
 be fetched later.
 
 * **Collector** (`src/gametagger/fortnite_radar.py`, stdlib only, 7 offline tests). Reads
