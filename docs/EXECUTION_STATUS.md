@@ -952,3 +952,18 @@ Spend: none.
 Left: the 30 lost runs are still in the history of the data branch. To bring them back:
 `python -m gametagger.fortnite_radar restore --out <data> --history <full clone>`, then commit the
 data branch. This needs the owner's yes.
+
+### Setup for Claude sessions (December 25, 2026)
+
+Branch `claude/agent-setup`. No application code changed.
+
+* **`CLAUDE.md`** now has a start routine, rules and a finish routine. Reading the old required documents first cost about
+  17,600 words; now a session lists the headings of this log and reads what it needs.
+* **`AGENTS.md`** no longer sends agents to the September build brief, whose permission to merge conflicted with the owner's rule.
+* **`skeptic` agent** (`.claude/agents/`): rebuilds a number from the raw data and tries to disprove the claim.
+* **Guard** (`.claude/hooks/guard.py`, registered in `.claude/settings.json`): refuses pushes to `main` and commands that show key
+  files, and asks before a merge. `python3 .claude/hooks/guard.py --test` checks it.
+* **Checked:** 35 guard cases, `ruff`, the collector tests (26 passed). Not tried in a live session yet. The full test suite was not run.
+
+Spend: none.
+Left: the first session on `main` should confirm with `/hooks` that the guard is loaded.
